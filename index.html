@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIFTY SMART MARKET ANALYZER</title>
+<style>
+body{margin:0;background:#101827;color:white;font-family:Arial;padding:14px}
+h2{text-align:center;color:#38bdf8}
+.card{background:#1e293b;padding:15px;margin:12px 0;border-radius:12px}
+.value{color:#facc15;font-size:20px;font-weight:bold}
+small{color:#94a3b8}
+</style>
+</head>
+<body>
+<h2>NIFTY SMART MARKET ANALYZER</h2>
+<div class="card">
+<b>DATA STATUS</b>
+<p class="value">DEMO MODE</p>
+<small>Live data feed अजून जोडलेला नाही.</small>
+</div>
+<div class="card">
+<h3>A. GLOBAL MARKET</h3>
+<p>GIFT NIFTY: प्रतीक्षेत</p>
+<p>Dow Jones: प्रतीक्षेत</p>
+<p>Nasdaq: प्रतीक्षेत</p>
+<p>Nikkei: प्रतीक्षेत</p>
+<p>FII / DII: प्रतीक्षेत</p>
+<p>India VIX: प्रतीक्षेत</p>
+<p>Crude Oil / USD INR: प्रतीक्षेत</p>
+<p>NSE Advance / Decline: प्रतीक्षेत</p>
+</div>
+<div class="card">
+<h3>B. OPTIONS DATA</h3>
+<p>PCR: प्रतीक्षेत</p>
+<p>Call OI / Resistance: प्रतीक्षेत</p>
+<p>Put OI / Support: प्रतीक्षेत</p>
+<p>Change in OI: प्रतीक्षेत</p>
+<p>Max Pain: प्रतीक्षेत</p>
+<p>IV: प्रतीक्षेत</p>
+</div>
+<div class="card">
+<h3>C. NIFTY OUTLOOK (5 MIN)</h3>
+<p>Trend: प्रतीक्षेत</p>
+</div>
+<div class="card">
+<h3>D. LIVE CHART (5 MIN)</h3>
+<p>Support S1 / S2: प्रतीक्षेत</p>
+<p>Resistance R1 / R2: प्रतीक्षेत</p>
+<p>Momentum: प्रतीक्षेत</p>
+<p>Volatility: प्रतीक्षेत</p>
+</div>
+<div class="card">
+<h3>E. TECHNICAL INDICATORS</h3>
+<div id="indicators"></div>
+<p id="total">Total: प्रतीक्षेत</p>
+</div>
+<p style="text-align:center;color:#94a3b8">
+NIFTY Trading Skill Bot
+</p>
+<script>
+const names=["MACD","VWAP","RSI","EMA 9","EMA 15",
+"Bollinger Band","ATR","Supertrend"];
+document.getElementById("indicators").innerHTML=
+names.map(n=>`<p>${n} : Bullish % / Bearish % — प्रतीक्षेत</p>`).join("");
+</script>
+</body>
+</html>
