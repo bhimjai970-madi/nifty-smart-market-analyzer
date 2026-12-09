@@ -65,5 +65,83 @@ const names=["MACD","VWAP","RSI","EMA 9","EMA 15",
 document.getElementById("indicators").innerHTML=
 names.map(n=>`<p>${n} : Bullish % / Bearish % — प्रतीक्षेत</p>`).join("");
 </script>
+  
+<div class="card">
+<h3>F. NIFTY 50 ADVANCE / DECLINE</h3>
+
+<div class="grid">
+  <div class="card">
+    <small>ADVANCE ↑</small>
+    <p id="advance" class="value">--</p>
+  </div>
+  <div class="card">
+    <small>DECLINE ↓</small>
+    <p id="decline" class="value">--</p>
+  </div>
+  <div class="card">
+    <small>UNCHANGED</small>
+    <p id="unchanged" class="value">--</p>
+  </div>
+</div>
+
+<h3>G. BULLISH / BEARISH</h3>
+<p>BULLISH: <b id="bullish">--%</b></p>
+<p>BEARISH: <b id="bearish">--%</b></p>
+
+<h3>H. NIFTY MOVEMENT</h3>
+<p>Points: <b id="points">--</b></p>
+<p>Change: <b id="change">--</b></p>
+<p>Trend: <b id="trend">प्रतीक्षेत</b></p>
+<p id="feedStatus">DEMO / LIVE FEED प्रतीक्षेत</p>
+</div>
+
+<script>
+async function refreshNifty() {
+  try {
+    const r = await fetch(
+      "/api/nifty50/advance-decline",
+      {cache:"no-store"}
+    );
+    if (!r.ok) throw new Error("No feed");
+
+    const x = await r.json();
+    const a = Number(x.advance);
+    const d = Number(x.decline);
+    const u = Number(x.unchanged);
+    const p = Number(x.nifty_change);
+    const c = Number(x.nifty_change_percent);
+
+    if (![a,d,u,p,c].every(Number.isFinite) ||
+        a < 0 || d < 0 || u < 0 || a+d+u !== 50) {
+      throw new Error("Invalid data");
+    }
+
+    const n = a+d;
+
+    document.getElementById("advance").textContent=a;
+    document.getElementById("decline").textContent=d;
+    document.getElementById("unchanged").textContent=u;
+    document.getElementById("bullish").textContent=
+      (n ? a/n*100 : 0).toFixed(1)+"%";
+    document.getElementById("bearish").textContent=
+      (n ? d/n*100 : 0).toFixed(1)+"%";
+    document.getElementById("points").textContent=p;
+    document.getElementById("change").textContent=c+"%";
+    document.getElementById("trend").textContent=
+      c>0.05 ? "BULLISH" :
+      c< -0.05 ? "BEARISH" : "SIDEWAYS";
+    document.getElementById("feedStatus").textContent=
+      "DATA RECEIVED - "+new Date().toLocaleTimeString();
+
+  } catch(e) {
+    document.getElementById("feedStatus").textContent=
+      "LIVE BACKEND जोडलेला नाही";
+  }
+}
+
+refreshNifty();
+setInterval(refreshNifty,60000);
+</script>
+
 </body>
 </html>
