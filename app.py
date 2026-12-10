@@ -1,12 +1,13 @@
+Python
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, render_template
 from data_feed import get_market_data
 
 app = Flask(__name__)
 
 @app.route("/")
 def home():
-    return "NIFTY SMART MARKET ANALYZER BACKEND READY"
+    return render_template("index.html")
 
 @app.route("/health")
 def health():
