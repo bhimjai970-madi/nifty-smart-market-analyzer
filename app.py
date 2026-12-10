@@ -1,5 +1,6 @@
 
 from flask import Flask, jsonify
+from data_feed import get_market_data
 
 app = Flask(__name__)
 
@@ -13,7 +14,12 @@ def health():
 
 @app.route("/api/nifty50/advance-decline")
 def advance_decline():
-    return jsonify({
-        "status": "feed_not_configured",
-        "message": "Live market data feed required"
-    }), 503
+    data = get_market_data()
+
+    if data["status"] != "ok":
+        return jsonify(data), 503
+
+    return jsonify(data), 200
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=10000)
