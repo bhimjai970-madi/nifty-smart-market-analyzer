@@ -1,6 +1,6 @@
 
 from flask import Flask, jsonify, render_template
-from data_feed import get_market_data
+from data_feed import get_market_data, get_advance_decline
 
 app = Flask(__name__)
 
@@ -22,7 +22,7 @@ def market_data():
 
 @app.route("/api/nifty50/advance-decline")
 def advance_decline():
-    data = get_market_data()
+    data = get_advance_decline()
     return jsonify(data), 200
 
 if __name__ == "__main__":
