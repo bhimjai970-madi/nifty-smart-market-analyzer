@@ -1,23 +1,35 @@
 
-import random
-from datetime import datetime
+from datetime import datetime, timezone
 
 def get_market_data():
 
-    price = round(random.uniform(25000, 26000), 2)
-
     return {
         "status": "demo",
-        "message": "Demo data active",
-        "source": "SIMULATED DATA",
-        "timestamp": datetime.now().strftime("%H:%M:%S"),
-        "nifty": price,
-        "change": round(random.uniform(-100, 100), 2),
-        "rsi": round(random.uniform(30, 70), 2),
-        "macd": round(random.uniform(-20, 20), 2),
-        "ema9": round(price + random.uniform(-30, 30), 2),
-        "ema15": round(price + random.uniform(-40, 40), 2),
-        "vwap": round(price + random.uniform(-20, 20), 2),
-        "support": round(price - 100, 2),
-        "resistance": round(price + 100, 2)
+        "message": "Official market data feed not configured",
+        "source": "NO LIVE FEED",
+        "timestamp": datetime.now(
+            timezone.utc
+        ).isoformat(),
+        "nifty": None,
+        "change": None,
+        "rsi": None,
+        "macd": None,
+        "ema9": None,
+        "ema15": None,
+        "vwap": None,
+        "support": None,
+        "resistance": None
+    }
+
+
+def get_advance_decline():
+
+    return {
+        "status": "unavailable",
+        "source": "NO OFFICIAL FEED",
+        "advance": None,
+        "decline": None,
+        "unchanged": None,
+        "nifty_change": None,
+        "nifty_change_percent": None
     }
