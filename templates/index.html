@@ -11,15 +11,26 @@ h2{text-align:center;color:#38bdf8}
 .card{background:#1e293b;padding:15px;margin:12px 0;border-radius:12px}
 .value{color:#facc15;font-size:20px;font-weight:bold}
 small{color:#94a3b8}
+.status{color:#4ade80;font-weight:bold}
+button{background:#0284c7;color:white;padding:12px;border:0;border-radius:8px;width:100%;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid .card{margin:5px 0;padding:10px}
 </style>
 </head>
 <body>
+
 <h2>NIFTY SMART MARKET ANALYZER</h2>
+
 <div class="card">
-<b>DATA STATUS</b>
+<b>BACKEND STATUS</b>
+<p id="backend" class="status">CHECKING...</p>
+<b>MARKET DATA STATUS</b>
 <p class="value">DEMO MODE</p>
-<small>Live data feed अजून जोडलेला नाही.</small>
+<small>अधिकृत Live Data Feed अजून जोडलेला नाही.</small>
+<p id="updated">Updated: प्रतीक्षेत</p>
+<button onclick="refreshNifty()">REFRESH NOW</button>
 </div>
+
 <div class="card">
 <h3>A. GLOBAL MARKET</h3>
 <p>GIFT NIFTY: प्रतीक्षेत</p>
@@ -31,6 +42,7 @@ small{color:#94a3b8}
 <p>Crude Oil / USD INR: प्रतीक्षेत</p>
 <p>NSE Advance / Decline: प्रतीक्षेत</p>
 </div>
+
 <div class="card">
 <h3>B. OPTIONS DATA</h3>
 <p>PCR: प्रतीक्षेत</p>
@@ -40,48 +52,32 @@ small{color:#94a3b8}
 <p>Max Pain: प्रतीक्षेत</p>
 <p>IV: प्रतीक्षेत</p>
 </div>
+
 <div class="card">
 <h3>C. NIFTY OUTLOOK (5 MIN)</h3>
 <p>Trend: प्रतीक्षेत</p>
 </div>
+
 <div class="card">
-<h3>D. LIVE CHART (5 MIN)</h3>
+<h3>D. CHART (5 MIN)</h3>
 <p>Support S1 / S2: प्रतीक्षेत</p>
 <p>Resistance R1 / R2: प्रतीक्षेत</p>
 <p>Momentum: प्रतीक्षेत</p>
 <p>Volatility: प्रतीक्षेत</p>
 </div>
+
 <div class="card">
 <h3>E. TECHNICAL INDICATORS</h3>
 <div id="indicators"></div>
 <p id="total">Total: प्रतीक्षेत</p>
 </div>
-<p style="text-align:center;color:#94a3b8">
-NIFTY Trading Skill Bot
-</p>
-<script>
-const names=["MACD","VWAP","RSI","EMA 9","EMA 15",
-"Bollinger Band","ATR","Supertrend"];
-document.getElementById("indicators").innerHTML=
-names.map(n=>`<p>${n} : Bullish % / Bearish % — प्रतीक्षेत</p>`).join("");
-</script>
-  
+
 <div class="card">
 <h3>F. NIFTY 50 ADVANCE / DECLINE</h3>
-
 <div class="grid">
-  <div class="card">
-    <small>ADVANCE ↑</small>
-    <p id="advance" class="value">--</p>
-  </div>
-  <div class="card">
-    <small>DECLINE ↓</small>
-    <p id="decline" class="value">--</p>
-  </div>
-  <div class="card">
-    <small>UNCHANGED</small>
-    <p id="unchanged" class="value">--</p>
-  </div>
+<div class="card"><small>ADVANCE ↑</small><p id="advance" class="value">--</p></div>
+<div class="card"><small>DECLINE ↓</small><p id="decline" class="value">--</p></div>
+<div class="card"><small>UNCHANGED</small><p id="unchanged" class="value">--</p></div>
 </div>
 
 <h3>G. BULLISH / BEARISH</h3>
@@ -92,51 +88,82 @@ names.map(n=>`<p>${n} : Bullish % / Bearish % — प्रतीक्षेत
 <p>Points: <b id="points">--</b></p>
 <p>Change: <b id="change">--</b></p>
 <p>Trend: <b id="trend">प्रतीक्षेत</b></p>
-<p id="feedStatus">DEMO / LIVE FEED प्रतीक्षेत</p>
+<p id="feedStatus">DEMO DATA</p>
 </div>
 
+<p style="text-align:center;color:#94a3b8">
+NIFTY Trading Skill Bot
+</p>
+
 <script>
-async function refreshNifty() {
-  try {
-    const r = await fetch(
-      "/api/nifty50/advance-decline",
-      {cache:"no-store"}
-    );
-    if (!r.ok) throw new Error("No feed");
+const names=["MACD","VWAP","RSI","EMA 9","EMA 15",
+"Bollinger Band","ATR","Supertrend"];
 
-    const x = await r.json();
-    const a = Number(x.advance);
-    const d = Number(x.decline);
-    const u = Number(x.unchanged);
-    const p = Number(x.nifty_change);
-    const c = Number(x.nifty_change_percent);
+document.getElementById("indicators").innerHTML=
+names.map(n=>`<p>${n} : प्रतीक्षेत (Demo)</p>`).join("");
 
-    if (![a,d,u,p,c].every(Number.isFinite) ||
-        a < 0 || d < 0 || u < 0 || a+d+u !== 50) {
+async function refreshNifty(){
+  const backend=document.getElementById("backend");
+  const feed=document.getElementById("feedStatus");
+
+  try{
+    const health=await fetch("/health",{cache:"no-store"});
+    if(!health.ok) throw new Error("Backend unavailable");
+
+    const h=await health.json();
+    if(h.status!=="ok") throw new Error("Backend error");
+
+    backend.textContent="CONNECTED";
+    backend.style.color="#4ade80";
+
+  }catch(e){
+    backend.textContent="DISCONNECTED";
+    backend.style.color="#f87171";
+    feed.textContent="Backend connection unavailable";
+    return;
+  }
+
+  try{
+    const r=await fetch("/api/nifty50/advance-decline",
+      {cache:"no-store"});
+    const x=await r.json();
+
+    if(!r.ok || x.status!=="ok"){
+      throw new Error("Feed not configured");
+    }
+
+    const a=Number(x.advance);
+    const d=Number(x.decline);
+    const u=Number(x.unchanged);
+    const p=Number(x.nifty_change);
+    const c=Number(x.nifty_change_percent);
+
+    if(![a,d,u,p,c].every(Number.isFinite) ||
+       a<0 || d<0 || u<0 || a+d+u!==50){
       throw new Error("Invalid data");
     }
 
-    const n = a+d;
+    const n=a+d;
 
     document.getElementById("advance").textContent=a;
     document.getElementById("decline").textContent=d;
     document.getElementById("unchanged").textContent=u;
     document.getElementById("bullish").textContent=
-      (n ? a/n*100 : 0).toFixed(1)+"%";
+      (n?a/n*100:0).toFixed(1)+"%";
     document.getElementById("bearish").textContent=
-      (n ? d/n*100 : 0).toFixed(1)+"%";
+      (n?d/n*100:0).toFixed(1)+"%";
     document.getElementById("points").textContent=p;
     document.getElementById("change").textContent=c+"%";
     document.getElementById("trend").textContent=
-      c>0.05 ? "BULLISH" :
-      c< -0.05 ? "BEARISH" : "SIDEWAYS";
-    document.getElementById("feedStatus").textContent=
-      "DATA RECEIVED - "+new Date().toLocaleTimeString();
+      c>0.05?"BULLISH":c< -0.05?"BEARISH":"SIDEWAYS";
 
-  } catch(e) {
-    document.getElementById("feedStatus").textContent=
-      "LIVE BACKEND जोडलेला नाही";
+    feed.textContent="DATA RECEIVED";
+  }catch(e){
+    feed.textContent="DEMO MODE - LIVE FEED NOT CONFIGURED";
   }
+
+  document.getElementById("updated").textContent=
+    "Checked: "+new Date().toLocaleTimeString();
 }
 
 refreshNifty();
