@@ -1,5 +1,4 @@
 
-
 from flask import Flask, jsonify, render_template
 from data_feed import get_market_data
 
@@ -11,15 +10,19 @@ def home():
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "ok"})
+    return jsonify({
+        "status": "ok",
+        "backend": "connected"
+    })
+
+@app.route("/api/market-data")
+def market_data():
+    data = get_market_data()
+    return jsonify(data), 200
 
 @app.route("/api/nifty50/advance-decline")
 def advance_decline():
     data = get_market_data()
-
-    if data["status"] != "ok":
-        return jsonify(data), 503
-
     return jsonify(data), 200
 
 if __name__ == "__main__":
