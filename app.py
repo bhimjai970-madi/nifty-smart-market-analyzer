@@ -1,4 +1,4 @@
-Python
+
 
 from flask import Flask, jsonify, render_template
 from data_feed import get_market_data
