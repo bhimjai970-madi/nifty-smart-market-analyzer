@@ -1,15 +1,16 @@
 
 from datetime import datetime, timezone
 import math
+import random
 
 
 # =====================================
-# NIFTY SMART MARKET ANALYZER
-# LIVE DATA ENGINE
+# NIFTY SMART MARKET ANALYZER V2
+# DEMO DATA ENGINE
 # =====================================
 
-DATA_MODE = "LIVE"
-DATA_SOURCE = "NOT_CONNECTED"
+DATA_MODE = "DEMO"
+DATA_SOURCE = "SIMULATED DATA"
 
 
 def live_data_status():
@@ -19,6 +20,45 @@ def live_data_status():
         "source": DATA_SOURCE,
         "message": "Official market data provider not connected"
     }
+
+
+# =====================================
+# DEMO CANDLE GENERATOR
+# =====================================
+
+def make_candles(count=60):
+
+    rng = random.Random(20261211)
+
+    candles = []
+    price = 25000.0
+    oi = 110000
+
+    for i in range(count):
+
+        open_price = price
+
+        change = rng.uniform(-9, 9)
+        close_price = open_price + change
+
+        high = max(open_price, close_price) + rng.uniform(1, 5)
+        low = min(open_price, close_price) - rng.uniform(1, 5)
+
+        volume = rng.randint(500, 4500)
+        oi += rng.randint(-100, 150)
+
+        candles.append({
+            "open": round(open_price, 2),
+            "high": round(high, 2),
+            "low": round(low, 2),
+            "close": round(close_price, 2),
+            "volume": volume,
+            "oi": oi
+        })
+
+        price = close_price
+
+    return candles
 
 
 # =====================================
@@ -69,7 +109,7 @@ def calculate_angle(values):
 
 
 # =====================================
-# WILDER RSI
+# RSI - WILDER
 # =====================================
 
 def calculate_rsi(values, period=14):
@@ -103,13 +143,11 @@ def calculate_rsi(values, period=14):
 
     rs = avg_gain / avg_loss
 
-    return round(
-        100 - (100 / (1 + rs)), 2
-    )
+    return round(100 - (100 / (1 + rs)), 2)
 
 
 # =====================================
-# SESSION VWAP
+# VWAP
 # =====================================
 
 def calculate_vwap(candles):
@@ -124,13 +162,16 @@ def calculate_vwap(candles):
         if any(k not in candle for k in required):
             return None
 
+        volume = candle["volume"]
+
+        if volume < 0:
+            return None
+
         typical_price = (
             candle["high"]
             + candle["low"]
             + candle["close"]
         ) / 3
-
-        volume = candle["volume"]
 
         total_value += typical_price * volume
         total_volume += volume
@@ -138,9 +179,7 @@ def calculate_vwap(candles):
     if total_volume <= 0:
         return None
 
-    return round(
-        total_value / total_volume, 2
-    )
+    return round(total_value / total_volume, 2)
 
 
 # =====================================
@@ -159,25 +198,28 @@ def calculate_levels(candles, lookback=20):
 
     return {
         "support": round(
-            min(c["low"] for c in recent), 2
+            min(float(c["low"]) for c in recent), 2
         ),
         "resistance": round(
-            max(c["high"] for c in recent), 2
+            max(float(c["high"]) for c in recent), 2
         )
     }
 
 
 # =====================================
-# OI ANALYSIS
+# OI + VOLUME ANALYSIS
 # =====================================
 
 def analyze_buildup(candles):
 
-    if len(candles) < 2:
-        return {
-            "status": "unavailable",
-            "signal": "INSUFFICIENT DATA"
-        }
+    unavailable = {
+        "status": "unavailable",
+        "signal": "INSUFFICIENT DATA",
+        "volume_confirmed": False
+    }
+
+    if len(candles) < 21:
+        return unavailable
 
     current = candles[-1]
     previous = candles[-2]
@@ -188,10 +230,7 @@ def analyze_buildup(candles):
         key not in current or key not in previous
         for key in required
     ):
-        return {
-            "status": "unavailable",
-            "signal": "OFFICIAL OI DATA NOT AVAILABLE"
-        }
+        return unavailable
 
     price_change = current["close"] - previous["close"]
     oi_change = current["oi"] - previous["oi"]
@@ -211,12 +250,49 @@ def analyze_buildup(candles):
     else:
         signal = "NO CLEAR SIGNAL"
 
+    previous_volumes = [
+        c["volume"] for c in candles[-21:-1]
+    ]
+
+    average_volume = (
+        sum(previous_volumes) / len(previous_volumes)
+    )
+
+    volume_ratio = (
+        current["volume"] / average_volume
+        if average_volume > 0 else 0
+    )
+
+    volume_confirmed = volume_ratio >= 1.0
+
     return {
-        "status": "available",
+        "status": "demo",
         "signal": signal,
+        "description": (
+            f"Price {'UP' if price_change > 0 else 'DOWN' if price_change < 0 else 'FLAT'} "
+            f"+ OI {'UP' if oi_change > 0 else 'DOWN' if oi_change < 0 else 'FLAT'}"
+        ),
+        "price": round(current["close"], 2),
         "price_change": round(price_change, 2),
+        "oi": current["oi"],
         "oi_change": oi_change,
-        "volume": current["volume"]
+        "volume": current["volume"],
+        "average_volume": round(average_volume, 2),
+        "volume_ratio": round(volume_ratio, 2),
+        "volume_confirmed": volume_confirmed,
+        "volume_direction": (
+            "UP" if volume_confirmed else "LOW"
+        ),
+        "strength": (
+            "HIGH" if volume_ratio >= 1.5
+            else "MEDIUM" if volume_confirmed
+            else "LOW"
+        ),
+        "message": (
+            "Volume confirmed"
+            if volume_confirmed
+            else "Volume not confirmed"
+        )
     }
 
 
@@ -229,7 +305,7 @@ def analyze_timeframe(candles):
     if not candles:
         return {
             "status": "unavailable",
-            "message": "NO LIVE CANDLES"
+            "message": "NO CANDLE DATA"
         }
 
     if len(candles) < 51:
@@ -255,26 +331,42 @@ def analyze_timeframe(candles):
     elif e9[-2] >= e15[-2] and e9[-1] < e15[-1]:
         crossover = "BEARISH CROSSOVER"
 
-    if e9[-1] > e15[-1] > e21[-1] > e51[-1]:
-        trend = "BULLISH"
+    bullish_structure = (
+        e9[-1] > e15[-1] > e21[-1] > e51[-1]
+    )
 
-    elif e9[-1] < e15[-1] < e21[-1] < e51[-1]:
-        trend = "BEARISH"
-
-    else:
-        trend = "MIXED"
+    bearish_structure = (
+        e9[-1] < e15[-1] < e21[-1] < e51[-1]
+    )
 
     recent = candles[-20:]
 
-    top = max(c["high"] for c in recent)
-    bottom = min(c["low"] for c in recent)
+    top = max(float(c["high"]) for c in recent)
+    bottom = min(float(c["low"]) for c in recent)
 
-    sideways = (
-        (top - bottom) / price < 0.003
+    range_percent = (
+        (top - bottom) / price * 100
+        if price else 0
     )
 
-    if sideways:
+    # Sideways only when EMA structure is not aligned.
+    sideways = (
+        range_percent < 0.15
+        and not bullish_structure
+        and not bearish_structure
+    )
+
+    if bullish_structure:
+        trend = "BULLISH"
+
+    elif bearish_structure:
+        trend = "BEARISH"
+
+    elif sideways:
         trend = "SIDEWAYS"
+
+    else:
+        trend = "MIXED"
 
     vwap = calculate_vwap(candles)
     levels = calculate_levels(candles)
@@ -285,9 +377,11 @@ def analyze_timeframe(candles):
         else "NEUTRAL"
     )
 
-    return {
-        "status": "available",
+    rsi = calculate_rsi(closes)
 
+    return {
+        "status": "demo",
+        "data_mode": "SIMULATED",
         "price": round(price, 2),
 
         "ema9": round(e9[-1], 2),
@@ -311,14 +405,14 @@ def analyze_timeframe(candles):
             else "AT VWAP / UNAVAILABLE"
         ),
 
-        "rsi": calculate_rsi(closes),
-
+        "rsi": rsi,
         "momentum_direction": momentum,
 
         "sideways_box": {
             "enabled": sideways,
             "top": round(top, 2),
-            "bottom": round(bottom, 2)
+            "bottom": round(bottom, 2),
+            "range_percent": round(range_percent, 3)
         },
 
         "support": levels["support"],
@@ -331,35 +425,39 @@ def analyze_timeframe(candles):
 
 
 # =====================================
-# MARKET DATA
+# MARKET DATA API
 # =====================================
 
 def get_market_data():
 
+    candles = make_candles()
+    analysis = analyze_timeframe(candles)
+
     return {
-        "status": "unavailable",
-        "mode": "LIVE",
-        "source": "NOT_CONNECTED",
-        "message": "Connect official broker API to receive live data",
+        "status": "demo",
+        "mode": "DEMO",
+        "source": DATA_SOURCE,
+        "message": "SIMULATED DATA - NOT LIVE MARKET DATA",
+
         "timestamp": datetime.now(
             timezone.utc
         ).isoformat(),
 
-        "nifty": None,
+        "nifty": analysis.get("price"),
         "change": None,
-        "rsi": None,
+        "rsi": analysis.get("rsi"),
         "macd": None,
 
-        "ema9": None,
-        "ema15": None,
-        "ema21": None,
-        "ema51": None,
+        "ema9": analysis.get("ema9"),
+        "ema15": analysis.get("ema15"),
+        "ema21": analysis.get("ema21"),
+        "ema51": analysis.get("ema51"),
 
-        "vwap": None,
-        "support": None,
-        "resistance": None,
+        "vwap": analysis.get("vwap"),
+        "support": analysis.get("support"),
+        "resistance": analysis.get("resistance"),
 
-        "analysis": live_data_status()
+        "analysis": analysis
     }
 
 
@@ -371,6 +469,7 @@ def get_advance_decline():
 
     return {
         "status": "unavailable",
+        "mode": "DEMO",
         "source": "OFFICIAL FEED NOT CONNECTED",
         "advance": None,
         "decline": None,
