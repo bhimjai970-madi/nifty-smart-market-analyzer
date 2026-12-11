@@ -173,10 +173,12 @@ NIFTY SMART MARKET ANALYZER
 const $ = id => document.getElementById(id);
 
 function format(v){
+ if(v === null || v === undefined || v === ""){
+  return "--";
+ }
  return Number.isFinite(Number(v))
   ? Number(v).toFixed(2) : "--";
-}
-
+ }
 function emaSeries(values, period){
  if(values.length < period) return [];
  let current = values.slice(0,period)
