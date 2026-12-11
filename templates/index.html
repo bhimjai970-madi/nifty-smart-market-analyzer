@@ -4,75 +4,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NIFTY SMART MARKET ANALYZER V3</title>
+<title>NIFTY SMART MARKET ANALYZER V4</title>
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:12px;
- background:#101827;color:white;
- font-family:Arial,sans-serif
-}
+body{margin:0;padding:12px;background:#101827;color:white;font-family:Arial,sans-serif}
 h2{text-align:center;color:#38bdf8}
 h3{color:#38bdf8}
-.card{
- background:#1e293b;padding:15px;
- margin:12px 0;border-radius:12px;
- overflow:hidden
-}
-.grid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:8px
-}
-.metric{
- background:#334155;padding:10px;
- border-radius:9px;min-width:0
-}
-.metric b{
- display:block;margin-top:7px;
- color:#facc15;overflow-wrap:anywhere
-}
-.value{
- font-size:21px;font-weight:bold;
- color:#facc15
-}
+.card{background:#1e293b;padding:15px;margin:12px 0;border-radius:12px;overflow:hidden}
+.value{font-size:21px;font-weight:bold;color:#facc15}
 small{color:#94a3b8}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.metric{background:#334155;padding:10px;border-radius:9px;min-width:0}
+.metric b{display:block;margin-top:7px;overflow-wrap:anywhere}
+select,button{padding:11px;border-radius:8px;border:0;margin:4px;background:#2563eb;color:white;font-weight:bold}
+select{max-width:100%}
 .good{color:#4ade80}
 .bad{color:#f87171}
 .warn{color:#facc15}
-button,select{
- padding:11px;border-radius:8px;
- border:0;margin:4px;
- background:#2563eb;color:white;
- font-weight:bold
-}
-select{max-width:100%}
-#chart{
- width:100%;height:auto;
- background:#0f172a;border-radius:8px
-}
-.row{
- display:flex;justify-content:space-between;
- gap:8px;align-items:center;flex-wrap:wrap
-}
+#chart{width:100%;height:auto;background:#0f172a;border-radius:8px}
 </style>
 </head>
 
 <body>
 
-<h2>NIFTY SMART MARKET ANALYZER V3</h2>
+<h2>NIFTY SMART MARKET ANALYZER V4</h2>
 
 <div class="card">
  <b>BACKEND STATUS</b>
  <p class="value warn" id="backend">CHECKING...</p>
-
- <b>MARKET DATA STATUS</b>
- <p class="value warn">DEMO MODE</p>
-
- <small>अधिकृत Live Market Feed जोडलेला नाही.</small>
- <p id="updated">डेटा तपासत आहे...</p>
-
+ <b>MARKET DATA STATUS: DEMO MODE</b>
+ <p id="updated">प्रतीक्षेत</p>
+ <p class="warn">अधिकृत Live NIFTY Feed जोडलेला नाही.</p>
  <button onclick="refreshData()">REFRESH NOW</button>
 </div>
 
@@ -87,36 +50,35 @@ select{max-width:100%}
   <option value="1d">1 Day</option>
  </select>
  <p>Selected: <b id="selectedTF">5m</b></p>
- <small>सूचना: सर्व timeframe साठी सध्या simulated candles वापरले जातात. ते खरे 5-minute candles नाहीत.</small>
+ <small>सर्व timeframe साठी simulated candles वापरले जातात.</small>
 </div>
 
 <div class="card">
- <h3>2. NIFTY DEMO PRICE & TREND</h3>
- <div class="grid">
-  <div class="metric">Demo Price<b id="price">--</b></div>
-  <div class="metric">Trend<b id="trend">--</b></div>
-  <div class="metric">Volatility<b id="volatility">--</b></div>
-  <div class="metric">Data Mode<b>DEMO</b></div>
- </div>
-</div>
-
-<div class="card">
- <h3>3. NIFTY DEMO CHART</h3>
- <svg id="chart" viewBox="0 0 600 300"
-      preserveAspectRatio="none"></svg>
+ <h3>2. NIFTY DEMO CHART</h3>
+ <svg id="chart" viewBox="0 0 600 300" preserveAspectRatio="none"></svg>
+ <small>EMA 9 Blue | EMA 15 Cyan | EMA 21 Yellow | EMA 51 Red | VWAP Pink</small>
  <p id="chartStatus" class="warn">Chart प्रतीक्षेत</p>
- <small>Blue: EMA9 | Cyan: EMA15 | Yellow: EMA21 | Red: EMA51 | Pink: VWAP</small>
+</div>
+
+<div class="card">
+ <h3>3. NIFTY PRICE & TREND</h3>
+ <div class="grid">
+  <div class="metric">Demo Price <b id="price">--</b></div>
+  <div class="metric">Market Trend <b id="trend">--</b></div>
+  <div class="metric">Volatility <b id="volatility">--</b></div>
+  <div class="metric">Data Mode <b>DEMO</b></div>
+ </div>
 </div>
 
 <div class="card">
  <h3>4. EMA ANALYSIS</h3>
  <div class="grid">
-  <div class="metric">EMA 9<b id="ema9">--</b></div>
-  <div class="metric">EMA 15<b id="ema15">--</b></div>
-  <div class="metric">EMA 21<b id="ema21">--</b></div>
-  <div class="metric">EMA 51<b id="ema51">--</b></div>
+  <div class="metric">EMA 9 <b id="ema9">--</b></div>
+  <div class="metric">EMA 15 <b id="ema15">--</b></div>
+  <div class="metric">EMA 21 <b id="ema21">--</b></div>
+  <div class="metric">EMA 51 <b id="ema51">--</b></div>
  </div>
- <p>Crossover: <b id="cross">उपलब्ध नाही</b></p>
+ <p>Crossover: <b id="cross">--</b></p>
 </div>
 
 <div class="card">
@@ -126,14 +88,14 @@ select{max-width:100%}
 </div>
 
 <div class="card">
- <h3>6. RSI & MACD</h3>
+ <h3>6. MOMENTUM & RSI</h3>
  <div class="grid">
-  <div class="metric">RSI<b id="rsi">--</b></div>
-  <div class="metric">RSI Signal<b id="rsiSignal">--</b></div>
-  <div class="metric">MACD<b id="macd">--</b></div>
-  <div class="metric">MACD Signal<b id="macdSignal">--</b></div>
-  <div class="metric">Histogram<b id="macdHistogram">--</b></div>
-  <div class="metric">MACD Trend<b id="macdTrend">--</b></div>
+  <div class="metric">RSI <b id="rsi">--</b></div>
+  <div class="metric">RSI Signal <b id="rsiSignal">--</b></div>
+  <div class="metric">MACD <b id="macd">--</b></div>
+  <div class="metric">MACD Signal <b id="macdSignal">--</b></div>
+  <div class="metric">Histogram <b id="macdHistogram">--</b></div>
+  <div class="metric">MACD Trend <b id="macdTrend">--</b></div>
  </div>
 </div>
 
@@ -155,22 +117,49 @@ select{max-width:100%}
 <div class="card">
  <h3>9. SUPPORT & RESISTANCE</h3>
  <div class="grid">
-  <div class="metric">Support S1<b id="s1">--</b></div>
-  <div class="metric">Support S2<b id="s2">--</b></div>
-  <div class="metric">Resistance R1<b id="r1">--</b></div>
-  <div class="metric">Resistance R2<b id="r2">--</b></div>
+  <div class="metric">Support S1 <b id="s1">--</b></div>
+  <div class="metric">Support S2 <b id="s2">--</b></div>
+  <div class="metric">Resistance R1 <b id="r1">--</b></div>
+  <div class="metric">Resistance R2 <b id="r2">--</b></div>
  </div>
 </div>
 
 <div class="card">
  <h3>10. OI ANALYSIS</h3>
  <p class="warn">OFFICIAL OI DATA NOT AVAILABLE</p>
- <p>Price, OI आणि Volume चा अधिकृत डेटा जोडलेला नाही.</p>
- <small>OI classification सध्या उपलब्ध नाही.</small>
+ <p>अधिकृत OI डेटा जोडलेला नाही.</p>
 </div>
 
 <div class="card">
- <h3>11. GLOBAL MARKET & OPTIONS DATA</h3>
+ <h3>11. OI BUILDUP ANALYSIS - DEMO</h3>
+ <p>OI Signal: <b id="oiCategory">--</b></p>
+ <p>Price Change: <b id="oiPriceChange">--</b></p>
+ <p>OI Change: <b id="oiChange">--</b></p>
+ <small id="oiNote">DEMO DATA</small>
+</div>
+
+<div class="card">
+ <h3>12. VOLUME ANALYSIS - DEMO</h3>
+ <p>Current Volume: <b id="currentVolume">--</b></p>
+ <p>Average Volume: <b id="averageVolume">--</b></p>
+ <p>Volume Signal: <b id="volumeSignal">--</b></p>
+</div>
+
+<div class="card">
+ <h3>13. 100-POINT ALERTS - DEMO</h3>
+ <p>Current Zone: <b id="alertZone">--</b></p>
+ <p id="alertMessage">Waiting...</p>
+</div>
+
+<div class="card">
+ <h3>14. AI PREDICTION - DEMO</h3>
+ <p>Prediction: <b id="aiPrediction">--</b></p>
+ <p>Score: <b id="aiScore">--</b></p>
+ <p id="aiMessage">Waiting...</p>
+</div>
+
+<div class="card">
+ <h3>15. GLOBAL MARKET & OPTIONS DATA</h3>
  <p>GIFT NIFTY: प्रतीक्षेत</p>
  <p>Dow Jones / Nasdaq: प्रतीक्षेत</p>
  <p>Nikkei: प्रतीक्षेत</p>
@@ -178,30 +167,29 @@ select{max-width:100%}
  <p>India VIX: प्रतीक्षेत</p>
  <p>Crude Oil / USD INR: प्रतीक्षेत</p>
  <p>PCR / Max Pain / IV: प्रतीक्षेत</p>
- <small>या डेटासाठी स्वतंत्र अधिकृत Feed आवश्यक आहे.</small>
+ <small>स्वतंत्र अधिकृत Feed आवश्यक आहे.</small>
 </div>
 
 <div class="card">
- <h3>12. NIFTY 50 ADVANCE / DECLINE</h3>
+ <h3>16. NIFTY 50 ADVANCE / DECLINE</h3>
  <div class="grid">
-  <div class="metric">ADVANCE ↑<b id="advance">--</b></div>
-  <div class="metric">DECLINE ↓<b id="decline">--</b></div>
-  <div class="metric">UNCHANGED<b id="unchanged">--</b></div>
-  <div class="metric">BULLISH %<b id="bullish">--</b></div>
+  <div class="metric">ADVANCE ↑ <b id="advance">--</b></div>
+  <div class="metric">DECLINE ↓ <b id="decline">--</b></div>
+  <div class="metric">UNCHANGED <b id="unchanged">--</b></div>
+  <div class="metric">BULLISH % <b id="bullish">--</b></div>
  </div>
- <p>BEARISH %: <b id="bearish">--</b></p>
- <p>Feed Status: <b id="feedStatus">Unavailable</b></p>
+ <p>Feed: <b id="feedStatus">Unavailable</b></p>
 </div>
 
 <div class="card">
- <h3>13. FINAL DEMO VIEW</h3>
+ <h3>17. FINAL DEMO VIEW</h3>
  <p class="value" id="finalView">WAITING</p>
  <p id="finalDetails">डेटा प्रतीक्षेत</p>
  <small>हा शैक्षणिक Demo आहे. वास्तविक बाजाराचा अंदाज किंवा ट्रेडिंग सिग्नल नाही.</small>
 </div>
 
 <p style="text-align:center;color:#94a3b8">
-NIFTY SMART MARKET ANALYZER V3
+NIFTY SMART MARKET ANALYZER V4
 </p>
 
 <script>
@@ -209,21 +197,15 @@ const $ = id => document.getElementById(id);
 
 function format(v){
  if(v===null || v===undefined || v==="") return "--";
- return Number.isFinite(Number(v))
-  ? Number(v).toFixed(2) : "--";
+ return Number.isFinite(Number(v)) ? Number(v).toFixed(2) : "--";
 }
 
 function emaSeries(values,period){
  if(values.length<period) return [];
-
- let current=values.slice(0,period)
-  .reduce((a,b)=>a+b,0)/period;
-
+ let current=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
  const result=Array(period-1).fill(null);
  result.push(current);
-
  const k=2/(period+1);
-
  for(let i=period;i<values.length;i++){
   current=values[i]*k+current*(1-k);
   result.push(current);
@@ -240,25 +222,20 @@ function drawChart(candles,ind,levels){
  }
 
  const closes=candles.map(c=>Number(c.close));
-
- const extras=[
-  ind.VWAP,levels.S1,levels.S2,
-  levels.R1,levels.R2
- ].filter(v=>Number.isFinite(Number(v))).map(Number);
+ const extras=[ind.VWAP,levels.S1,levels.S2,levels.R1,levels.R2]
+  .filter(v=>Number.isFinite(Number(v))).map(Number);
 
  const all=closes.concat(extras);
  const min=Math.min(...all)-10;
  const max=Math.max(...all)+10;
-
  const x=i=>30+i*540/(candles.length-1);
  const y=v=>260-(v-min)/(max-min)*225;
 
  let html="";
 
  for(let i=0;i<5;i++){
-  const gy=25+i*55;
-  html+=`<line x1="25" y1="${gy}" x2="580"
-   y2="${gy}" stroke="#334155"/>`;
+  let gy=25+i*55;
+  html+=`<line x1="25" y1="${gy}" x2="580" y2="${gy}" stroke="#334155"/>`;
  }
 
  candles.forEach((c,i)=>{
@@ -267,47 +244,28 @@ function drawChart(candles,ind,levels){
   const yc=y(Number(c.close));
   const yh=y(Number(c.high));
   const yl=y(Number(c.low));
-
   const color=c.close>=c.open?"#4ade80":"#f87171";
 
-  html+=`<line x1="${cx}" y1="${yh}" x2="${cx}"
-   y2="${yl}" stroke="${color}" stroke-width="2"/>`;
-
-  html+=`<rect x="${cx-2.5}" y="${Math.min(yo,yc)}"
-   width="5" height="${Math.max(2,Math.abs(yo-yc))}"
-   fill="${color}"/>`;
+  html+=`<line x1="${cx}" y1="${yh}" x2="${cx}" y2="${yl}" stroke="${color}" stroke-width="2"/>`;
+  html+=`<rect x="${cx-2.5}" y="${Math.min(yo,yc)}" width="5" height="${Math.max(2,Math.abs(yo-yc))}" fill="${color}"/>`;
  });
 
  const colors=[
-  ["#3b82f6",9],
-  ["#22d3ee",15],
-  ["#facc15",21],
-  ["#f87171",51]
+  ["#3b82f6",9],["#22d3ee",15],
+  ["#facc15",21],["#f87171",51]
  ];
 
  colors.forEach(([color,p])=>{
   const arr=emaSeries(closes,p);
-
-  const pts=arr.map((v,i)=>
-   v===null?null:`${x(i)},${y(v)}`
-  ).filter(Boolean).join(" ");
-
-  html+=`<polyline points="${pts}" fill="none"
-   stroke="${color}" stroke-width="2"/>`;
+  const pts=arr.map((v,i)=>v===null?null:`${x(i)},${y(v)}`).filter(Boolean).join(" ");
+  html+=`<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2"/>`;
  });
 
  function horizontal(value,color,dash,label){
-  if(value===null || value===undefined ||
-     !Number.isFinite(Number(value))) return;
-
+  if(value===null || value===undefined || !Number.isFinite(Number(value))) return;
   const yy=y(Number(value));
-
-  html+=`<line x1="25" y1="${yy}" x2="580"
-   y2="${yy}" stroke="${color}" stroke-width="2"
-   stroke-dasharray="${dash}"/>`;
-
-  html+=`<text x="30" y="${Math.max(12,yy-4)}"
-   fill="${color}" font-size="10">${label}: ${format(value)}</text>`;
+  html+=`<line x1="25" y1="${yy}" x2="580" y2="${yy}" stroke="${color}" stroke-width="2" stroke-dasharray="${dash}"/>`;
+  html+=`<text x="30" y="${Math.max(12,yy-4)}" fill="${color}" font-size="10">${label}: ${format(value)}</text>`;
  }
 
  horizontal(ind.VWAP,"#e879f9","6,4","VWAP");
@@ -318,20 +276,12 @@ function drawChart(candles,ind,levels){
 }
 
 async function refreshData(){
- const tf=$("timeframe").value;
- $("selectedTF").textContent=tf;
- $("backend").textContent="CHECKING...";
- $("chartStatus").textContent="डेटा लोड होत आहे...";
-
  try{
-  const response=await fetch(
-   "/api/timeframe/"+tf,
-   {cache:"no-store"}
-  );
+  const tf=$("timeframe").value;
+  $("selectedTF").textContent=tf;
 
-  if(!response.ok){
-   throw Error("API error "+response.status);
-  }
+  const response=await fetch("/api/timeframe/"+tf,{cache:"no-store"});
+  if(!response.ok) throw Error("API error "+response.status);
 
   const d=await response.json();
 
@@ -341,12 +291,31 @@ async function refreshData(){
 
   const i=d.indicators;
   const s=d.support_resistance;
+  const v=d.v4 || {};
+
+  const oi=v.oi_analysis || {};
+  $("oiCategory").textContent=oi.category || "--";
+  $("oiPriceChange").textContent=format(oi.price_change);
+  $("oiChange").textContent=oi.oi_change ?? "--";
+  $("oiNote").textContent=oi.note || "DEMO DATA";
+
+  const vol=v.volume_analysis || {};
+  $("currentVolume").textContent=vol.current_volume ?? "--";
+  $("averageVolume").textContent=format(vol.average_volume);
+  $("volumeSignal").textContent=vol.signal || "--";
+
+  const alertData=v.price_alert || {};
+  $("alertZone").textContent=alertData.current_zone ?? "--";
+  $("alertMessage").textContent=alertData.message || "--";
+
+  const ai=v.ai_prediction || {};
+  $("aiPrediction").textContent=ai.prediction || "--";
+  $("aiScore").textContent=(ai.score ?? "--")+" / "+(ai.maximum_score ?? "--");
+  $("aiMessage").textContent=ai.message || "--";
 
   $("backend").textContent="CONNECTED - DEMO";
   $("backend").className="value good";
-
-  $("updated").textContent=
-   "Updated: "+new Date().toLocaleTimeString();
+  $("updated").textContent="Updated: "+new Date().toLocaleTimeString();
 
   $("price").textContent=format(d.price);
   $("trend").textContent=d.trend || "--";
@@ -386,62 +355,37 @@ async function refreshData(){
 
   drawChart(d.candles,i,s);
 
-  $("chartStatus").textContent=
-   "Demo candles loaded: "+d.candles.length;
-
+  $("chartStatus").textContent="Demo candles loaded";
   $("finalView").textContent=d.trend || "WAITING";
-
   $("finalDetails").textContent=
    "MACD: "+(i.MACD_Trend || "--")+
    " | RSI: "+(d.signals?.RSI || "--")+
    " | Supertrend: "+(i.Supertrend_Trend || "--");
 
-  $("feedStatus").textContent=
-   "OFFICIAL FEED NOT CONNECTED";
+  $("feedStatus").textContent="OFFICIAL FEED NOT CONNECTED";
 
  }catch(error){
   $("backend").textContent="CONNECTION ERROR";
   $("backend").className="value bad";
   $("updated").textContent="API तपासा: "+error.message;
   $("chartStatus").textContent="Chart data unavailable";
-  $("finalView").textContent="DATA UNAVAILABLE";
-  $("finalDetails").textContent=error.message;
  }
 }
 
 async function refreshAdvanceDecline(){
  try{
-  const r=await fetch(
-   "/api/nifty50/advance-decline",
-   {cache:"no-store"}
-  );
-
+  const r=await fetch("/api/nifty50/advance-decline",{cache:"no-store"});
   if(!r.ok) throw Error("API error");
 
   const d=await r.json();
-
   if(d.status!=="ok") throw Error("Official data unavailable");
 
-  const a=Number(d.advances);
-  const b=Number(d.declines);
-  const u=Number(d.unchanged);
+  $("advance").textContent=d.advances;
+  $("decline").textContent=d.declines;
+  $("unchanged").textContent=d.unchanged;
 
-  if(![a,b,u].every(Number.isFinite)){
-   throw Error("Invalid data");
-  }
-
-  $("advance").textContent=a;
-  $("decline").textContent=b;
-  $("unchanged").textContent=u;
-
-  const total=a+b;
-
-  $("bullish").textContent=
-   total?format(a/total*100)+"%":"--";
-
-  $("bearish").textContent=
-   total?format(b/total*100)+"%":"--";
-
+  const total=d.advances+d.declines;
+  $("bullish").textContent=total?format(d.advances/total*100)+"%":"--";
   $("feedStatus").textContent="DATA RECEIVED";
 
  }catch(e){
@@ -449,22 +393,8 @@ async function refreshAdvanceDecline(){
  }
 }
 
-async function startDashboard(){
- try{
-  const h=await fetch("/health",{cache:"no-store"});
-  if(!h.ok) throw Error("Backend unavailable");
-  $("backend").textContent="CONNECTED - DEMO";
-  $("backend").className="value good";
- }catch(e){
-  $("backend").textContent="BACKEND CHECK FAILED";
-  $("backend").className="value bad";
- }
-
- await refreshData();
- await refreshAdvanceDecline();
-}
-
-startDashboard();
+refreshData();
+refreshAdvanceDecline();
 
 setInterval(refreshData,60000);
 setInterval(refreshAdvanceDecline,60000);
