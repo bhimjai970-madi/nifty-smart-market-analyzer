@@ -1,13 +1,12 @@
 
-from datetime import datetime, timezone
-import math
+from datetime import datetime
 import random
+import math
 
-
-# =====================================
-# NIFTY SMART MARKET ANALYZER V2
-# DEMO DATA ENGINE
-# =====================================
+# ==========================================
+# NIFTY SMART MARKET ANALYZER - V3
+# DEMO / SIMULATED DATA ONLY
+# ==========================================
 
 DATA_MODE = "DEMO"
 DATA_SOURCE = "SIMULATED DATA"
@@ -15,42 +14,43 @@ DATA_SOURCE = "SIMULATED DATA"
 
 def live_data_status():
     return {
-        "status": "unavailable",
+        "status": "demo",
         "mode": DATA_MODE,
         "source": DATA_SOURCE,
-        "message": "Official market data provider not connected"
+        "live_feed_connected": False,
+        "message": "Official Live Market Feed is not connected."
     }
 
 
-# =====================================
-# DEMO CANDLE GENERATOR
-# =====================================
+# ==========================================
+# CANDLE GENERATOR
+# ==========================================
 
-def make_candles(count=60):
+def make_candles(count=100):
+    now = datetime.now()
+    # Demo data changes approximately once per minute
+    seed = int(now.timestamp() // 60)
+    rng = random.Random(seed)
 
-    rng = random.Random(20261211)
-
-    candles = []
     price = 25000.0
-    oi = 110000
+    candles = []
 
     for i in range(count):
-
+        change = rng.uniform(-25, 25)
         open_price = price
+        close_price = max(1, open_price + change)
 
-        change = rng.uniform(-9, 9)
-        close_price = open_price + change
+        high_price = max(open_price, close_price) + rng.uniform(2, 12)
+        low_price = min(open_price, close_price) - rng.uniform(2, 12)
 
-        high = max(open_price, close_price) + rng.uniform(1, 5)
-        low = min(open_price, close_price) - rng.uniform(1, 5)
-
-        volume = rng.randint(500, 4500)
-        oi += rng.randint(-100, 150)
+        volume = rng.randint(10000, 100000)
+        oi = rng.randint(100000, 500000)
 
         candles.append({
+            "time": i,
             "open": round(open_price, 2),
-            "high": round(high, 2),
-            "low": round(low, 2),
+            "high": round(high_price, 2),
+            "low": round(low_price, 2),
             "close": round(close_price, 2),
             "volume": volume,
             "oi": oi
@@ -61,75 +61,47 @@ def make_candles(count=60):
     return candles
 
 
-# =====================================
+# ==========================================
 # EMA
-# =====================================
+# ==========================================
 
-def ema(values, period):
-
-    if len(values) < period:
+def calculate_ema(values, period):
+    if not values:
         return []
 
-    result = [None] * (period - 1)
-
-    current = sum(values[:period]) / period
-    result.append(current)
-
     multiplier = 2 / (period + 1)
+    result = []
+    ema_value = values[0]
 
-    for value in values[period:]:
-        current = (
-            value * multiplier
-            + current * (1 - multiplier)
+    for value in values:
+        ema_value = (value * multiplier) + (
+            ema_value * (1 - multiplier)
         )
-        result.append(current)
+        result.append(ema_value)
 
     return result
 
 
-# =====================================
-# EMA ANGLE
-# =====================================
-
-def calculate_angle(values):
-
-    valid = [v for v in values if v is not None]
-
-    if len(valid) < 2 or valid[-2] == 0:
-        return None
-
-    slope = (
-        (valid[-1] - valid[-2])
-        / valid[-2] * 100
-    )
-
-    return round(
-        math.degrees(math.atan(slope * 100)), 2
-    )
-
-
-# =====================================
-# RSI - WILDER
-# =====================================
+# ==========================================
+# RSI
+# ==========================================
 
 def calculate_rsi(values, period=14):
-
     if len(values) <= period:
         return None
 
-    changes = [
-        values[i] - values[i - 1]
-        for i in range(1, len(values))
-    ]
+    gains = []
+    losses = []
 
-    gains = [max(x, 0) for x in changes]
-    losses = [max(-x, 0) for x in changes]
+    for i in range(1, len(values)):
+        change = values[i] - values[i - 1]
+        gains.append(max(change, 0))
+        losses.append(max(-change, 0))
 
     avg_gain = sum(gains[:period]) / period
     avg_loss = sum(losses[:period]) / period
 
     for i in range(period, len(gains)):
-
         avg_gain = (
             avg_gain * (period - 1) + gains[i]
         ) / period
@@ -139,341 +111,328 @@ def calculate_rsi(values, period=14):
         ) / period
 
     if avg_loss == 0:
-        return 100.0 if avg_gain > 0 else 50.0
+        return 100.0
 
     rs = avg_gain / avg_loss
+    return 100 - (100 / (1 + rs))
 
-    return round(100 - (100 / (1 + rs)), 2)
 
-
-# =====================================
+# ==========================================
 # VWAP
-# =====================================
+# ==========================================
 
 def calculate_vwap(candles):
-
-    total_value = 0
+    total_pv = 0
     total_volume = 0
 
     for candle in candles:
-
-        required = ["high", "low", "close", "volume"]
-
-        if any(k not in candle for k in required):
-            return None
-
-        volume = candle["volume"]
-
-        if volume < 0:
-            return None
-
         typical_price = (
-            candle["high"]
-            + candle["low"]
-            + candle["close"]
+            candle["high"] +
+            candle["low"] +
+            candle["close"]
         ) / 3
 
-        total_value += typical_price * volume
+        volume = candle["volume"]
+        total_pv += typical_price * volume
         total_volume += volume
 
-    if total_volume <= 0:
+    if total_volume == 0:
         return None
 
-    return round(total_value / total_volume, 2)
+    return total_pv / total_volume
 
 
-# =====================================
-# SUPPORT / RESISTANCE
-# =====================================
+# ==========================================
+# MACD
+# ==========================================
 
-def calculate_levels(candles, lookback=20):
+def calculate_macd(values):
+    ema12 = calculate_ema(values, 12)
+    ema26 = calculate_ema(values, 26)
 
-    if len(candles) < lookback:
-        return {
-            "support": None,
-            "resistance": None
-        }
-
-    recent = candles[-lookback:]
-
-    return {
-        "support": round(
-            min(float(c["low"]) for c in recent), 2
-        ),
-        "resistance": round(
-            max(float(c["high"]) for c in recent), 2
-        )
-    }
-
-
-# =====================================
-# OI + VOLUME ANALYSIS
-# =====================================
-
-def analyze_buildup(candles):
-
-    unavailable = {
-        "status": "unavailable",
-        "signal": "INSUFFICIENT DATA",
-        "volume_confirmed": False
-    }
-
-    if len(candles) < 21:
-        return unavailable
-
-    current = candles[-1]
-    previous = candles[-2]
-
-    required = ["close", "oi", "volume"]
-
-    if any(
-        key not in current or key not in previous
-        for key in required
-    ):
-        return unavailable
-
-    price_change = current["close"] - previous["close"]
-    oi_change = current["oi"] - previous["oi"]
-
-    if price_change > 0 and oi_change > 0:
-        signal = "LONG BUILDUP"
-
-    elif price_change < 0 and oi_change > 0:
-        signal = "SHORT BUILDUP"
-
-    elif price_change > 0 and oi_change < 0:
-        signal = "SHORT COVERING"
-
-    elif price_change < 0 and oi_change < 0:
-        signal = "LONG UNWINDING"
-
-    else:
-        signal = "NO CLEAR SIGNAL"
-
-    previous_volumes = [
-        c["volume"] for c in candles[-21:-1]
+    macd_line = [
+        a - b for a, b in zip(ema12, ema26)
     ]
 
-    average_volume = (
-        sum(previous_volumes) / len(previous_volumes)
-    )
+    signal_line = calculate_ema(macd_line, 9)
 
-    volume_ratio = (
-        current["volume"] / average_volume
-        if average_volume > 0 else 0
-    )
-
-    volume_confirmed = volume_ratio >= 1.0
+    histogram = [
+        a - b for a, b in zip(macd_line, signal_line)
+    ]
 
     return {
-        "status": "demo",
-        "signal": signal,
-        "description": (
-            f"Price {'UP' if price_change > 0 else 'DOWN' if price_change < 0 else 'FLAT'} "
-            f"+ OI {'UP' if oi_change > 0 else 'DOWN' if oi_change < 0 else 'FLAT'}"
-        ),
-        "price": round(current["close"], 2),
-        "price_change": round(price_change, 2),
-        "oi": current["oi"],
-        "oi_change": oi_change,
-        "volume": current["volume"],
-        "average_volume": round(average_volume, 2),
-        "volume_ratio": round(volume_ratio, 2),
-        "volume_confirmed": volume_confirmed,
-        "volume_direction": (
-            "UP" if volume_confirmed else "LOW"
-        ),
-        "strength": (
-            "HIGH" if volume_ratio >= 1.5
-            else "MEDIUM" if volume_confirmed
-            else "LOW"
-        ),
-        "message": (
-            "Volume confirmed"
-            if volume_confirmed
-            else "Volume not confirmed"
-        )
+        "macd": macd_line[-1],
+        "signal": signal_line[-1],
+        "histogram": histogram[-1]
     }
 
 
-# =====================================
-# TIMEFRAME ANALYSIS
-# =====================================
+# ==========================================
+# BOLLINGER BANDS
+# ==========================================
 
-def analyze_timeframe(candles):
+def calculate_bollinger(values, period=20):
+    if len(values) < period:
+        return None
 
-    if not candles:
+    recent = values[-period:]
+    average = sum(recent) / period
+
+    variance = sum(
+        (x - average) ** 2 for x in recent
+    ) / period
+
+    standard_deviation = math.sqrt(variance)
+
+    return {
+        "middle": average,
+        "upper": average + (2 * standard_deviation),
+        "lower": average - (2 * standard_deviation)
+    }
+
+
+# ==========================================
+# ATR
+# ==========================================
+
+def calculate_atr(candles, period=14):
+    if len(candles) <= period:
+        return None
+
+    true_ranges = []
+
+    for i in range(1, len(candles)):
+        current = candles[i]
+        previous = candles[i - 1]
+
+        tr = max(
+            current["high"] - current["low"],
+            abs(current["high"] - previous["close"]),
+            abs(current["low"] - previous["close"])
+        )
+
+        true_ranges.append(tr)
+
+    atr = sum(true_ranges[:period]) / period
+
+    for tr in true_ranges[period:]:
+        atr = ((atr * (period - 1)) + tr) / period
+
+    return atr
+
+
+# ==========================================
+# SUPERTREND
+# ==========================================
+
+def calculate_supertrend(candles, period=10, multiplier=3):
+    atr = calculate_atr(candles, period)
+
+    if atr is None:
+        return None
+
+    recent = candles[-period:]
+    high_avg = sum(c["high"] for c in recent) / period
+    low_avg = sum(c["low"] for c in recent) / period
+
+    basic_upper = (
+        (high_avg + low_avg) / 2
+    ) + multiplier * atr
+
+    basic_lower = (
+        (high_avg + low_avg) / 2
+    ) - multiplier * atr
+
+    current_price = candles[-1]["close"]
+
+    if current_price >= basic_lower:
         return {
-            "status": "unavailable",
-            "message": "NO CANDLE DATA"
+            "value": basic_lower,
+            "trend": "Bullish"
         }
 
-    if len(candles) < 51:
-        return {
-            "status": "unavailable",
-            "message": "AT LEAST 51 CANDLES REQUIRED"
-        }
+    return {
+        "value": basic_upper,
+        "trend": "Bearish"
+    }
 
-    closes = [float(c["close"]) for c in candles]
 
-    e9 = ema(closes, 9)
-    e15 = ema(closes, 15)
-    e21 = ema(closes, 21)
-    e51 = ema(closes, 51)
+# ==========================================
+# SUPPORT AND RESISTANCE
+# ==========================================
 
-    price = closes[-1]
-
-    crossover = "NONE"
-
-    if e9[-2] <= e15[-2] and e9[-1] > e15[-1]:
-        crossover = "BULLISH CROSSOVER"
-
-    elif e9[-2] >= e15[-2] and e9[-1] < e15[-1]:
-        crossover = "BEARISH CROSSOVER"
-
-    bullish_structure = (
-        e9[-1] > e15[-1] > e21[-1] > e51[-1]
-    )
-
-    bearish_structure = (
-        e9[-1] < e15[-1] < e21[-1] < e51[-1]
-    )
-
+def calculate_levels(candles):
     recent = candles[-20:]
 
-    top = max(float(c["high"]) for c in recent)
-    bottom = min(float(c["low"]) for c in recent)
+    support1 = min(c["low"] for c in recent)
+    resistance1 = max(c["high"] for c in recent)
 
-    range_percent = (
-        (top - bottom) / price * 100
-        if price else 0
-    )
+    previous = candles[-40:-20]
 
-    # Sideways only when EMA structure is not aligned.
-    sideways = (
-        range_percent < 0.15
-        and not bullish_structure
-        and not bearish_structure
-    )
-
-    if bullish_structure:
-        trend = "BULLISH"
-
-    elif bearish_structure:
-        trend = "BEARISH"
-
-    elif sideways:
-        trend = "SIDEWAYS"
-
+    if previous:
+        support2 = min(c["low"] for c in previous)
+        resistance2 = max(c["high"] for c in previous)
     else:
-        trend = "MIXED"
-
-    vwap = calculate_vwap(candles)
-    levels = calculate_levels(candles)
-
-    momentum = (
-        "UP" if closes[-1] > closes[-2]
-        else "DOWN" if closes[-1] < closes[-2]
-        else "NEUTRAL"
-    )
-
-    rsi = calculate_rsi(closes)
+        support2 = support1
+        resistance2 = resistance1
 
     return {
-        "status": "demo",
-        "data_mode": "SIMULATED",
-        "price": round(price, 2),
-
-        "ema9": round(e9[-1], 2),
-        "ema15": round(e15[-1], 2),
-        "ema21": round(e21[-1], 2),
-        "ema51": round(e51[-1], 2),
-
-        "ema9_angle": calculate_angle(e9),
-        "ema15_angle": calculate_angle(e15),
-        "ema21_angle": calculate_angle(e21),
-        "ema51_angle": calculate_angle(e51),
-
-        "crossover": crossover,
-        "trend": trend,
-
-        "vwap": vwap,
-
-        "vwap_position": (
-            "ABOVE VWAP" if vwap is not None and price > vwap
-            else "BELOW VWAP" if vwap is not None and price < vwap
-            else "AT VWAP / UNAVAILABLE"
-        ),
-
-        "rsi": rsi,
-        "momentum_direction": momentum,
-
-        "sideways_box": {
-            "enabled": sideways,
-            "top": round(top, 2),
-            "bottom": round(bottom, 2),
-            "range_percent": round(range_percent, 3)
-        },
-
-        "support": levels["support"],
-        "resistance": levels["resistance"],
-
-        "buildup_analysis": analyze_buildup(candles),
-
-        "candles": candles[-60:]
+        "S1": round(support1, 2),
+        "S2": round(support2, 2),
+        "R1": round(resistance1, 2),
+        "R2": round(resistance2, 2)
     }
 
 
-# =====================================
+# ==========================================
+# TIMEFRAME ANALYSIS
+# ==========================================
+
+def analyze_timeframe(candles):
+    if len(candles) < 51:
+        return {
+            "status": "error",
+            "message": "At least 51 candles are required."
+        }
+
+    closes = [c["close"] for c in candles]
+    current_price = closes[-1]
+
+    ema9 = calculate_ema(closes, 9)[-1]
+    ema15 = calculate_ema(closes, 15)[-1]
+    ema21 = calculate_ema(closes, 21)[-1]
+    ema51 = calculate_ema(closes, 51)[-1]
+
+    rsi = calculate_rsi(closes)
+    vwap = calculate_vwap(candles)
+    macd = calculate_macd(closes)
+    bollinger = calculate_bollinger(closes)
+    atr = calculate_atr(candles)
+    supertrend = calculate_supertrend(candles)
+    levels = calculate_levels(candles)
+
+    if ema9 > ema15 > ema21 > ema51:
+        trend = "Bullish"
+    elif ema9 < ema15 < ema21 < ema51:
+        trend = "Bearish"
+    else:
+        trend = "Sideways / Mixed"
+
+    if macd["histogram"] > 0:
+        macd_signal = "Positive"
+    elif macd["histogram"] < 0:
+        macd_signal = "Negative"
+    else:
+        macd_signal = "Neutral"
+
+    if rsi is None:
+        rsi_signal = "Unavailable"
+    elif rsi >= 60:
+        rsi_signal = "Positive"
+    elif rsi <= 40:
+        rsi_signal = "Negative"
+    else:
+        rsi_signal = "Neutral"
+
+    if vwap is not None and current_price > vwap:
+        vwap_signal = "Above VWAP"
+    else:
+        vwap_signal = "Below VWAP"
+
+    if atr is not None and atr >= 30:
+        volatility = "High"
+    elif atr is not None and atr >= 15:
+        volatility = "Medium"
+    else:
+        volatility = "Low"
+
+    return {
+        "status": "demo",
+        "mode": DATA_MODE,
+        "price": round(current_price, 2),
+        "trend": trend,
+
+        "indicators": {
+            "EMA9": round(ema9, 2),
+            "EMA15": round(ema15, 2),
+            "EMA21": round(ema21, 2),
+            "EMA51": round(ema51, 2),
+
+            "RSI": round(rsi, 2) if rsi is not None else None,
+            "VWAP": round(vwap, 2) if vwap is not None else None,
+            "VWAP_Signal": vwap_signal,
+
+            "MACD": round(macd["macd"], 2),
+            "MACD_Signal": round(macd["signal"], 2),
+            "MACD_Histogram": round(macd["histogram"], 2),
+            "MACD_Trend": macd_signal,
+
+            "Bollinger_Upper": (
+                round(bollinger["upper"], 2)
+                if bollinger else None
+            ),
+            "Bollinger_Middle": (
+                round(bollinger["middle"], 2)
+                if bollinger else None
+            ),
+            "Bollinger_Lower": (
+                round(bollinger["lower"], 2)
+                if bollinger else None
+            ),
+
+            "ATR": round(atr, 2) if atr is not None else None,
+            "Volatility": volatility,
+
+            "Supertrend": (
+                round(supertrend["value"], 2)
+                if supertrend else None
+            ),
+            "Supertrend_Trend": (
+                supertrend["trend"]
+                if supertrend else "Unavailable"
+            )
+        },
+
+        "signals": {
+            "RSI": rsi_signal,
+            "MACD": macd_signal,
+            "VWAP": vwap_signal
+        },
+
+        "support_resistance": levels,
+        "candles": candles
+    }
+
+
+# ==========================================
 # MARKET DATA API
-# =====================================
+# ==========================================
 
 def get_market_data():
-
-    candles = make_candles()
+    candles = make_candles(100)
     analysis = analyze_timeframe(candles)
 
     return {
         "status": "demo",
-        "mode": "DEMO",
+        "mode": DATA_MODE,
         "source": DATA_SOURCE,
-        "message": "SIMULATED DATA - NOT LIVE MARKET DATA",
-
-        "timestamp": datetime.now(
-            timezone.utc
-        ).isoformat(),
-
-        "nifty": analysis.get("price"),
-        "change": None,
-        "rsi": analysis.get("rsi"),
-        "macd": None,
-
-        "ema9": analysis.get("ema9"),
-        "ema15": analysis.get("ema15"),
-        "ema21": analysis.get("ema21"),
-        "ema51": analysis.get("ema51"),
-
-        "vwap": analysis.get("vwap"),
-        "support": analysis.get("support"),
-        "resistance": analysis.get("resistance"),
-
+        "live_feed_connected": False,
+        "checked_at": datetime.now().isoformat(),
+        "price": candles[-1]["close"],
         "analysis": analysis
     }
 
 
-# =====================================
+# ==========================================
 # ADVANCE / DECLINE
-# =====================================
+# ==========================================
 
 def get_advance_decline():
-
     return {
         "status": "unavailable",
-        "mode": "DEMO",
-        "source": "OFFICIAL FEED NOT CONNECTED",
-        "advance": None,
-        "decline": None,
+        "mode": DATA_MODE,
+        "advances": None,
+        "declines": None,
         "unchanged": None,
-        "nifty_change": None,
-        "nifty_change_percent": None
+        "message": "Official NSE Advance/Decline feed is not connected."
     }
