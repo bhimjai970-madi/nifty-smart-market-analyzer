@@ -20,23 +20,24 @@ def health():
     return jsonify({
         "status": "ok",
         "backend": "connected",
-        "mode": "DEMO"
+        "mode": "DEMO",
+        "version": "V2"
     })
 
 
 @app.route("/api/market-data")
 def market_data():
-    return jsonify(get_market_data()), 200
+    return jsonify(get_market_data())
 
 
 @app.route("/api/nifty50/advance-decline")
 def advance_decline():
-    return jsonify(get_advance_decline()), 200
+    return jsonify(get_advance_decline())
 
 
 @app.route("/api/prediction")
 def prediction():
-    return jsonify(get_market_data()["analysis"]), 200
+    return jsonify(get_market_data()["analysis"])
 
 
 @app.route("/api/timeframe/<timeframe>")
@@ -53,11 +54,10 @@ def timeframe_data(timeframe):
 
     if timeframe not in allowed:
         return jsonify({
-            "error": "Invalid timeframe"
+            "status": "error",
+            "message": "Invalid timeframe"
         }), 400
 
-    # Demo candles only; actual timeframe aggregation
-    # will be connected after official market data setup.
     candles = make_candles()
 
     result = analyze_timeframe(candles)
@@ -65,7 +65,15 @@ def timeframe_data(timeframe):
     result["timeframe"] = timeframe
     result["status"] = "demo"
 
-    return jsonify(result), 200
+    return jsonify(result)
+
+
+@app.errorhandler(500)
+def server_error(error):
+    return jsonify({
+        "status": "error",
+        "message": "Internal server error"
+    }), 500
 
 
 if __name__ == "__main__":
