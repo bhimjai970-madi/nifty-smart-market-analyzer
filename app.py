@@ -80,8 +80,8 @@ def timeframe_data(timeframe):
             "message": "Invalid timeframe"
         }), 400
 
-    candles = make_candles(100)
-
+    
+candles = make_candles(100, timeframe)
     result = analyze_timeframe(candles)
 
     if result.get("status") == "error":
