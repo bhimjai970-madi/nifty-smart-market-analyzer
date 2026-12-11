@@ -436,3 +436,169 @@ def get_advance_decline():
         "unchanged": None,
         "message": "Official NSE Advance/Decline feed is not connected."
     }
+
+# ==========================================
+# V4 - OI BUILDUP ANALYSIS
+# DEMO DATA ONLY
+# ==========================================
+
+def analyze_oi_buildup(candles):
+    if len(candles) < 2:
+        return {"status": "unavailable"}
+
+    previous = candles[-2]
+    current = candles[-1]
+
+    price_change = current["close"] - previous["close"]
+    oi_change = current["oi"] - previous["oi"]
+
+    if price_change > 0 and oi_change > 0:
+        category = "LONG BUILDUP"
+        color = "green"
+    elif price_change < 0 and oi_change > 0:
+        category = "SHORT BUILDUP"
+        color = "red"
+    elif price_change > 0 and oi_change < 0:
+        category = "SHORT COVERING"
+        color = "yellow"
+    elif price_change < 0 and oi_change < 0:
+        category = "LONG UNWINDING"
+        color = "orange"
+    else:
+        category = "NEUTRAL"
+        color = "grey"
+
+    return {
+        "status": "demo",
+        "category": category,
+        "color": color,
+        "price_change": round(price_change, 2),
+        "oi_change": oi_change,
+        "note": "Simulated OI classification"
+    }
+
+
+# ==========================================
+# V4 - VOLUME ANALYSIS
+# ==========================================
+
+def analyze_volume(candles):
+    if len(candles) < 5:
+        return {"status": "unavailable"}
+
+    recent = candles[-5:]
+    volumes = [c["volume"] for c in recent]
+
+    current_volume = volumes[-1]
+    average_volume = sum(volumes[:-1]) / 4
+
+    if current_volume > average_volume * 1.2:
+        signal = "HIGH VOLUME"
+    elif current_volume < average_volume * 0.8:
+        signal = "LOW VOLUME"
+    else:
+        signal = "NORMAL VOLUME"
+
+    return {
+        "status": "demo",
+        "current_volume": current_volume,
+        "average_volume": round(average_volume, 2),
+        "signal": signal,
+        "timeframe": "5m",
+        "note": "Simulated volume"
+    }
+
+
+# ==========================================
+# V4 - 100 POINT PRICE ALERT
+# ==========================================
+
+_last_alert_bucket = None
+
+
+def analyze_price_alert(price):
+    global _last_alert_bucket
+
+    bucket = int(float(price) // 100) * 100
+
+    if _last_alert_bucket is None:
+        message = "Alert system initialized"
+    elif bucket > _last_alert_bucket:
+        message = "UPWARD 100-POINT ZONE CROSSED"
+    elif bucket < _last_alert_bucket:
+        message = "DOWNWARD 100-POINT ZONE CROSSED"
+    else:
+        message = "No new 100-point crossing"
+
+    _last_alert_bucket = bucket
+
+    return {
+        "status": "demo",
+        "current_zone": bucket,
+        "message": message,
+        "note": "Demo price alert"
+    }
+
+
+# ==========================================
+# V4 - RULE BASED AI MARKET ANALYSIS
+# ==========================================
+
+def analyze_ai_prediction(analysis):
+    indicators = analysis.get("indicators", {})
+    signals = analysis.get("signals", {})
+
+    score = 0
+
+    if analysis.get("trend") == "Bullish":
+        score += 2
+    elif analysis.get("trend") == "Bearish":
+        score -= 2
+
+    if indicators.get("MACD_Histogram", 0) > 0:
+        score += 1
+    else:
+        score -= 1
+
+    rsi = indicators.get("RSI")
+
+    if rsi is not None:
+        if rsi >= 55:
+            score += 1
+        elif rsi <= 45:
+            score -= 1
+
+    if signals.get("VWAP") == "Above VWAP":
+        score += 1
+    elif signals.get("VWAP") == "Below VWAP":
+        score -= 1
+
+    if score >= 3:
+        view = "BULLISH"
+    elif score <= -3:
+        view = "BEARISH"
+    else:
+        view = "NEUTRAL / SIDEWAYS"
+
+    return {
+        "status": "demo",
+        "method": "RULE BASED ANALYSIS",
+        "score": score,
+        "maximum_score": 5,
+        "prediction": view,
+        "message": "Educational simulated analysis only."
+    }
+
+
+# ==========================================
+# V4 - COMBINED ANALYSIS
+# ==========================================
+
+def get_v4_analysis(candles, analysis):
+    return {
+        "mode": "DEMO",
+        "oi_analysis": analyze_oi_buildup(candles),
+        "volume_analysis": analyze_volume(candles),
+        "price_alert": analyze_price_alert(analysis["price"]),
+        "ai_prediction": analyze_ai_prediction(analysis)
+    }
