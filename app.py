@@ -74,15 +74,38 @@ def timeframe_data(timeframe):
         "30m", "1h", "1d"
     ]
 
+    
+@app.route("/api/timeframe/<timeframe>")
+def timeframe_data(timeframe):
+
+    allowed = [
+        "1m", "5m", "15m",
+        "30m", "1h", "1d"
+    ]
+
     if timeframe not in allowed:
         return jsonify({
             "status": "error",
             "message": "Invalid timeframe"
         }), 400
 
-    
-candles = make_candles(100, timeframe)
+    candles = make_candles(100, timeframe)
     result = analyze_timeframe(candles)
+
+    if result.get("status") == "error":
+        return jsonify(result), 400
+
+    result["timeframe"] = timeframe
+    result["status"] = "demo"
+
+    # V4 FEATURES
+    result["v4"] = get_v4_analysis(
+        candles,
+        result
+    )
+
+    return jsonify(result)
+
 
     if result.get("status") == "error":
         return jsonify(result), 400
