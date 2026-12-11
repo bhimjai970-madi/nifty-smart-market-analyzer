@@ -264,6 +264,30 @@ async function refreshData(){
 
   const i=d.indicators;
   const s=d.support_resistance;
+  
+const v = d.v4 || {};
+
+const oi = v.oi_analysis || {};
+$("oiCategory").textContent = oi.category || "--";
+$("oiPriceChange").textContent = format(oi.price_change);
+$("oiChange").textContent = oi.oi_change ?? "--";
+$("oiNote").textContent = oi.note || "DEMO";
+
+const vol = v.volume_analysis || {};
+$("currentVolume").textContent = vol.current_volume ?? "--";
+$("averageVolume").textContent = format(vol.average_volume);
+$("volumeSignal").textContent = vol.signal || "--";
+
+const alert = v.price_alert || {};
+$("alertZone").textContent = alert.current_zone ?? "--";
+$("alertMessage").textContent = alert.message || "--";
+
+const ai = v.ai_prediction || {};
+$("aiPrediction").textContent = ai.prediction || "--";
+$("aiScore").textContent =
+ (ai.score ?? "--") + " / " + (ai.maximum_score ?? "--");
+$("aiMessage").textContent = ai.message || "--";
+
 
   $("backend").textContent="CONNECTED - DEMO";
   $("backend").className="value good";
