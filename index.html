@@ -5,142 +5,334 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NIFTY SMART MARKET ANALYZER</title>
+
 <style>
-body{margin:0;background:#101827;color:white;font-family:Arial;padding:14px}
+*{box-sizing:border-box}
+body{
+ margin:0;padding:12px;
+ background:#101827;color:white;
+ font-family:Arial,sans-serif
+}
 h2{text-align:center;color:#38bdf8}
-.card{background:#1e293b;padding:15px;margin:12px 0;border-radius:12px}
-.value{color:#facc15;font-size:20px;font-weight:bold}
+h3{color:#38bdf8}
+.card{
+ background:#1e293b;padding:15px;
+ margin:12px 0;border-radius:12px;
+ overflow:hidden
+}
+.value{font-size:21px;font-weight:bold;color:#facc15}
 small{color:#94a3b8}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px
+}
+.metric{
+ background:#334155;padding:10px;
+ border-radius:9px;min-width:0
+}
+.metric b{display:block;margin-top:7px;overflow-wrap:anywhere}
+select,button{
+ padding:11px;border-radius:8px;
+ border:0;margin:4px;background:#2563eb;
+ color:white;font-weight:bold
+}
+select{max-width:100%}
+.good{color:#4ade80}
+.bad{color:#f87171}
+.warn{color:#facc15}
+#chart{width:100%;height:auto;background:#0f172a;border-radius:8px}
+.row{
+ display:flex;justify-content:space-between;
+ gap:8px;align-items:center;flex-wrap:wrap
+}
 </style>
 </head>
+
 <body>
+
 <h2>NIFTY SMART MARKET ANALYZER</h2>
+
 <div class="card">
-<b>DATA STATUS</b>
-<p class="value">DEMO MODE</p>
-<small>Live data feed अजून जोडलेला नाही.</small>
+ <b>BACKEND STATUS</b>
+ <p class="value good" id="backend">CHECKING...</p>
+ <small>DEMO MODE - Official Live Feed जोडलेला नाही.</small>
+ <p id="updated">प्रतीक्षेत</p>
+ <button onclick="refreshData()">REFRESH NOW</button>
 </div>
+
 <div class="card">
-<h3>A. GLOBAL MARKET</h3>
-<p>GIFT NIFTY: प्रतीक्षेत</p>
-<p>Dow Jones: प्रतीक्षेत</p>
-<p>Nasdaq: प्रतीक्षेत</p>
-<p>Nikkei: प्रतीक्षेत</p>
-<p>FII / DII: प्रतीक्षेत</p>
-<p>India VIX: प्रतीक्षेत</p>
-<p>Crude Oil / USD INR: प्रतीक्षेत</p>
-<p>NSE Advance / Decline: प्रतीक्षेत</p>
+ <h3>1. MULTI TIMEFRAME</h3>
+ <select id="timeframe" onchange="refreshData()">
+  <option value="1m">1 Minute</option>
+  <option value="5m" selected>5 Minutes</option>
+  <option value="15m">15 Minutes</option>
+  <option value="30m">30 Minutes</option>
+  <option value="1h">1 Hour</option>
+  <option value="1d">1 Day</option>
+ </select>
+ <p>Selected: <b id="selectedTF">5m</b></p>
 </div>
+
 <div class="card">
-<h3>B. OPTIONS DATA</h3>
-<p>PCR: प्रतीक्षेत</p>
-<p>Call OI / Resistance: प्रतीक्षेत</p>
-<p>Put OI / Support: प्रतीक्षेत</p>
-<p>Change in OI: प्रतीक्षेत</p>
-<p>Max Pain: प्रतीक्षेत</p>
-<p>IV: प्रतीक्षेत</p>
+ <h3>2. NIFTY LIVE CHART (DEMO)</h3>
+ <svg id="chart" viewBox="0 0 600 280"
+      preserveAspectRatio="none"></svg>
+ <small>Blue: EMA 9 | Cyan: EMA 15 |
+ Yellow: EMA 21 | Red: EMA 51</small>
 </div>
+
 <div class="card">
-<h3>C. NIFTY OUTLOOK (5 MIN)</h3>
-<p>Trend: प्रतीक्षेत</p>
+ <h3>3. EMA ANALYSIS</h3>
+ <div class="grid">
+  <div class="metric">EMA 9
+   <b id="ema9">--</b>
+   <small id="angle9">Angle: --</small>
+  </div>
+  <div class="metric">EMA 15
+   <b id="ema15">--</b>
+   <small id="angle15">Angle: --</small>
+  </div>
+  <div class="metric">EMA 21
+   <b id="ema21">--</b>
+   <small id="angle21">Angle: --</small>
+  </div>
+  <div class="metric">EMA 51
+   <b id="ema51">--</b>
+   <small id="angle51">Angle: --</small>
+  </div>
+ </div>
+ <p>Crossover: <b id="cross">WAITING</b></p>
+ <p>Trend: <b id="trend">--</b></p>
 </div>
+
 <div class="card">
-<h3>D. LIVE CHART (5 MIN)</h3>
-<p>Support S1 / S2: प्रतीक्षेत</p>
-<p>Resistance R1 / R2: प्रतीक्षेत</p>
-<p>Momentum: प्रतीक्षेत</p>
-<p>Volatility: प्रतीक्षेत</p>
+ <h3>4. VWAP ANALYSIS</h3>
+ <p>VWAP: <b id="vwap">--</b></p>
+ <p>Price Position: <b id="vwapPosition">--</b></p>
+ <p>VWAP हा संभाव्य Support/Resistance आहे; हमी नाही.</p>
 </div>
+
 <div class="card">
-<h3>E. TECHNICAL INDICATORS</h3>
-<div id="indicators"></div>
-<p id="total">Total: प्रतीक्षेत</p>
+ <h3>5. SIDEWAYS MARKET DETECTION</h3>
+ <p>Market: <b id="sideways">--</b></p>
+ <p>Rectangle Top: <b id="boxTop">--</b></p>
+ <p>Rectangle Bottom: <b id="boxBottom">--</b></p>
+ <p id="rangeSignal">प्रतीक्षेत</p>
 </div>
+
+<div class="card">
+ <h3>6. MOMENTUM ANALYSIS</h3>
+ <p>RSI: <b id="rsi">--</b></p>
+ <p>Direction: <b id="momentum">--</b></p>
+ <p>100 Point Alert: <b id="hundred">Live data आवश्यक</b></p>
+ <small>100 पॉइंटचा अंदाज खात्रीशीर नसतो.</small>
+</div>
+
+<div class="card">
+ <h3>7. OI ANALYSIS</h3>
+ <p class="warn">OFFICIAL OI DATA NOT AVAILABLE</p>
+ <p>🟢 Long Buildup: Price ↑ OI ↑ Volume ↑</p>
+ <p>🔴 Short Buildup: Price ↓ OI ↑ Volume ↑</p>
+ <p>🟡 Short Covering: Price ↑ OI ↓ Volume ↑</p>
+ <p>🟠 Long Unwinding: Price ↓ OI ↓ Volume ↑</p>
+ <small>प्रत्यक्ष Price, OI आणि Volume डेटा मिळाल्यावरच
+ classification दाखवले जाईल.</small>
+</div>
+
+<div class="card">
+ <h3>8. NIFTY 50 ADVANCE / DECLINE</h3>
+ <div class="grid">
+  <div class="metric">ADVANCE ↑
+   <b id="advance">--</b>
+  </div>
+  <div class="metric">DECLINE ↓
+   <b id="decline">--</b>
+  </div>
+  <div class="metric">UNCHANGED
+   <b id="unchanged">--</b>
+  </div>
+  <div class="metric">BULLISH %
+   <b id="bullish">--</b>
+  </div>
+ </div>
+ <p>Feed: <b id="feedStatus">Unavailable</b></p>
+</div>
+
+<div class="card">
+ <h3>9. FINAL MARKET VIEW</h3>
+ <p id="finalView" class="value">WAITING</p>
+ <small>Demo signals - वास्तविक ट्रेडिंगसाठी वापरू नका.</small>
+</div>
+
 <p style="text-align:center;color:#94a3b8">
-NIFTY Trading Skill Bot
+NIFTY SMART MARKET ANALYZER
 </p>
-<script>
-const names=["MACD","VWAP","RSI","EMA 9","EMA 15",
-"Bollinger Band","ATR","Supertrend"];
-document.getElementById("indicators").innerHTML=
-names.map(n=>`<p>${n} : Bullish % / Bearish % — प्रतीक्षेत</p>`).join("");
-</script>
-  
-<div class="card">
-<h3>F. NIFTY 50 ADVANCE / DECLINE</h3>
-
-<div class="grid">
-  <div class="card">
-    <small>ADVANCE ↑</small>
-    <p id="advance" class="value">--</p>
-  </div>
-  <div class="card">
-    <small>DECLINE ↓</small>
-    <p id="decline" class="value">--</p>
-  </div>
-  <div class="card">
-    <small>UNCHANGED</small>
-    <p id="unchanged" class="value">--</p>
-  </div>
-</div>
-
-<h3>G. BULLISH / BEARISH</h3>
-<p>BULLISH: <b id="bullish">--%</b></p>
-<p>BEARISH: <b id="bearish">--%</b></p>
-
-<h3>H. NIFTY MOVEMENT</h3>
-<p>Points: <b id="points">--</b></p>
-<p>Change: <b id="change">--</b></p>
-<p>Trend: <b id="trend">प्रतीक्षेत</b></p>
-<p id="feedStatus">DEMO / LIVE FEED प्रतीक्षेत</p>
-</div>
 
 <script>
-async function refreshNifty() {
-  try {
-    const r = await fetch(
-      "/api/nifty50/advance-decline",
-      {cache:"no-store"}
-    );
-    if (!r.ok) throw new Error("No feed");
+const $ = id => document.getElementById(id);
 
-    const x = await r.json();
-    const a = Number(x.advance);
-    const d = Number(x.decline);
-    const u = Number(x.unchanged);
-    const p = Number(x.nifty_change);
-    const c = Number(x.nifty_change_percent);
-
-    if (![a,d,u,p,c].every(Number.isFinite) ||
-        a < 0 || d < 0 || u < 0 || a+d+u !== 50) {
-      throw new Error("Invalid data");
-    }
-
-    const n = a+d;
-
-    document.getElementById("advance").textContent=a;
-    document.getElementById("decline").textContent=d;
-    document.getElementById("unchanged").textContent=u;
-    document.getElementById("bullish").textContent=
-      (n ? a/n*100 : 0).toFixed(1)+"%";
-    document.getElementById("bearish").textContent=
-      (n ? d/n*100 : 0).toFixed(1)+"%";
-    document.getElementById("points").textContent=p;
-    document.getElementById("change").textContent=c+"%";
-    document.getElementById("trend").textContent=
-      c>0.05 ? "BULLISH" :
-      c< -0.05 ? "BEARISH" : "SIDEWAYS";
-    document.getElementById("feedStatus").textContent=
-      "DATA RECEIVED - "+new Date().toLocaleTimeString();
-
-  } catch(e) {
-    document.getElementById("feedStatus").textContent=
-      "LIVE BACKEND जोडलेला नाही";
-  }
+function format(v){
+ return Number.isFinite(Number(v))
+  ? Number(v).toFixed(2) : "--";
 }
 
-refreshNifty();
-setInterval(refreshNifty,60000);
+function emaSeries(values, period){
+ if(values.length < period) return [];
+ let current = values.slice(0,period)
+   .reduce((a,b)=>a+b,0)/period;
+ const result = Array(period-1).fill(null);
+ result.push(current);
+ const k=2/(period+1);
+ for(let i=period;i<values.length;i++){
+  current=values[i]*k+current*(1-k);
+  result.push(current);
+ }
+ return result;
+}
+
+function drawChart(candles, vwap){
+ const svg=$("chart");
+ if(!candles || candles.length<2){
+  svg.innerHTML="<text x='20' y='40' fill='white'>No chart data</text>";
+  return;
+ }
+
+ const closes=candles.map(c=>Number(c.close));
+ const all=closes.concat([Number(vwap)]);
+ const min=Math.min(...all)*0.9995;
+ const max=Math.max(...all)*1.0005;
+ const x=i=>30+i*540/(candles.length-1);
+ const y=v=>250-(v-min)/(max-min)*220;
+
+ let html="";
+ for(let i=0;i<5;i++){
+  let gy=20+i*55;
+  html+=`<line x1="25" y1="${gy}" x2="580"
+    y2="${gy}" stroke="#334155"/>`;
+ }
+
+ candles.forEach((c,i)=>{
+  const cx=x(i);
+  const yo=y(Number(c.open));
+  const yc=y(Number(c.close));
+  const yh=y(Number(c.high));
+  const yl=y(Number(c.low));
+  const color=c.close>=c.open?"#4ade80":"#f87171";
+  html+=`<line x1="${cx}" y1="${yh}" x2="${cx}"
+    y2="${yl}" stroke="${color}" stroke-width="2"/>`;
+  html+=`<rect x="${cx-2.5}" y="${Math.min(yo,yc)}"
+    width="5" height="${Math.max(2,Math.abs(yo-yc))}"
+    fill="${color}"/>`;
+ });
+
+ const colors=[
+  ["#3b82f6",9],
+  ["#22d3ee",15],
+  ["#facc15",21],
+  ["#f87171",51]
+ ];
+
+ colors.forEach(([color,p])=>{
+  const arr=emaSeries(closes,p);
+  const pts=arr.map((v,i)=>v===null?null:
+    `${x(i)},${y(v)}`).filter(Boolean).join(" ");
+  html+=`<polyline points="${pts}" fill="none"
+    stroke="${color}" stroke-width="2"/>`;
+ });
+
+ if(Number.isFinite(Number(vwap))){
+  html+=`<line x1="25" y1="${y(Number(vwap))}"
+    x2="580" y2="${y(Number(vwap))}"
+    stroke="#f0abfc" stroke-width="2"
+    stroke-dasharray="6,4"/>`;
+ }
+
+ svg.innerHTML=html;
+}
+
+async function refreshData(){
+ try{
+  const tf=$("timeframe").value;
+  $("selectedTF").textContent=tf;
+
+  const response=await fetch(
+   "/api/timeframe/"+tf,{cache:"no-store"}
+  );
+  if(!response.ok) throw Error("API error");
+
+  const d=await response.json();
+
+  $("backend").textContent="CONNECTED - DEMO";
+  $("updated").textContent=
+   "Updated: "+new Date().toLocaleTimeString();
+
+  $("ema9").textContent=format(d.ema9);
+  $("ema15").textContent=format(d.ema15);
+  $("ema21").textContent=format(d.ema21);
+  $("ema51").textContent=format(d.ema51);
+
+  $("angle9").textContent="Angle: "+format(d.ema9_angle)+"°";
+  $("angle15").textContent="Angle: "+format(d.ema15_angle)+"°";
+  $("angle21").textContent="Angle: "+format(d.ema21_angle)+"°";
+  $("angle51").textContent="Angle: "+format(d.ema51_angle)+"°";
+
+  $("cross").textContent=d.crossover;
+  $("trend").textContent=d.trend;
+  $("vwap").textContent=format(d.vwap);
+  $("vwapPosition").textContent=d.vwap_position;
+  $("rsi").textContent=format(d.rsi);
+  $("momentum").textContent=d.momentum_direction;
+
+  const box=d.sideways_box;
+  $("sideways").textContent=box.enabled?"SIDEWAYS":"TRENDING";
+  $("boxTop").textContent=format(box.top);
+  $("boxBottom").textContent=format(box.bottom);
+  $("rangeSignal").textContent=
+   box.enabled?"Rectangle Range Active":"No Sideways Box";
+
+  drawChart(d.candles,d.vwap);
+
+  $("hundred").textContent=
+   "Not calculated - Live data required";
+
+  $("finalView").textContent=d.trend;
+  $("feedStatus").textContent="OFFICIAL FEED NOT CONNECTED";
+
+ }catch(error){
+  $("backend").textContent="CONNECTION ERROR";
+  $("updated").textContent="API तपासा";
+ }
+}
+
+async function refreshAdvanceDecline(){
+ try{
+  const r=await fetch(
+   "/api/nifty50/advance-decline",
+   {cache:"no-store"}
+  );
+  const d=await r.json();
+
+  if(d.status!=="ok") throw Error("No official data");
+
+  $("advance").textContent=d.advance;
+  $("decline").textContent=d.decline;
+  $("unchanged").textContent=d.unchanged;
+
+  const total=d.advance+d.decline;
+  $("bullish").textContent=
+   total?format(d.advance/total*100)+"%":"--";
+
+  $("feedStatus").textContent="DATA RECEIVED";
+ }catch(e){
+  $("feedStatus").textContent="NO OFFICIAL FEED";
+ }
+}
+
+refreshData();
+refreshAdvanceDecline();
+setInterval(refreshData,60000);
+setInterval(refreshAdvanceDecline,60000);
 </script>
 
 </body>
