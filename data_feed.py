@@ -75,7 +75,10 @@ def make_candles(count=100, timeframe="5m"):
     required = count * minutes + minutes + 5
 
     # Initialize historical demo candles
-    if not _CANDLE_CACHE:
+    if not _CANDLE_CACHE or len(_CANDLE_CACHE) < required:
+    _CANDLE_CACHE = []
+    _CACHE_LAST_SLOT = None
+    
         start_slot = now_slot - required + 1
         price = 25000.0
 
