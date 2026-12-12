@@ -168,211 +168,257 @@ NIFTY SMART MARKET ANALYZER V4
 </p>
 
 <script>
+
 const $ = id => document.getElementById(id);
 
 function format(v){
- if(v===null || v===undefined || v==="") return "--";
- return Number.isFinite(Number(v)) ? Number(v).toFixed(2) : "--";
+  if(v === null || v === undefined || v === "") return "--";
+  const n = Number(v);
+  return Number.isFinite(n) ? n.toFixed(2) : "--";
 }
 
-function emaSeries(values,period){
- if(values.length<period) return [];
- let current=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
- const result=Array(period-1).fill(null);
- result.push(current);
- const k=2/(period+1);
- for(let i=period;i<values.length;i++){
-  current=values[i]*k+current*(1-k);
+function emaSeries(values, period){
+  if(values.length < period) return [];
+
+  let current = values.slice(0, period)
+    .reduce((a,b) => a+b, 0) / period;
+
+  const result = Array(period-1).fill(null);
   result.push(current);
- }
- return result;
+
+  const k = 2 / (period+1);
+
+  for(let i=period; i<values.length; i++){
+    current = values[i]*k + current*(1-k);
+    result.push(current);
+  }
+  return result;
 }
 
-function drawChart(candles,ind,levels){
- const svg=$("chart");
- if(!candles || candles.length<2){
-  svg.innerHTML="<text x='20' y='40' fill='white'>No chart data</text>";
-  return;
- }
+function drawChart(candles, d){
+  const svg = $("chart");
 
- const closes=candles.map(c=>Number(c.close));
- const extras=[
-  ind.VWAP,levels.S1,levels.S2,levels.R1,levels.R2
- ].filter(v=>Number.isFinite(Number(v))).map(Number);
+  if(!Array.isArray(candles) || candles.length < 2){
+    svg.innerHTML =
+      "<text x='20' y='40' fill='white'>No chart data</text>";
+    return;
+  }
 
- const all=closes.concat(extras);
- const min=Math.min(...all)-10;
- const max=Math.max(...all)+10;
- const x=i=>30+i*540/(candles.length-1);
- const y=v=>260-(v-min)/(max-min)*225;
+  const closes = candles.map(c => Number(c.close));
+  const all = [];
 
- let html="";
- for(let i=0;i<5;i++){
-  let gy=25+i*55;
-  html+=`<line x1="25" y1="${gy}" x2="580" y2="${gy}" stroke="#334155"/>`;
- }
+  candles.forEach(c => {
+    all.push(Number(c.high), Number(c.low));
+  });
 
- candles.forEach((c,i)=>{
-  const cx=x(i);
-  const yo=y(Number(c.open));
-  const yc=y(Number(c.close));
-  const yh=y(Number(c.high));
-  const yl=y(Number(c.low));
-  const color=c.close>=c.open?"#4ade80":"#f87171";
+  [d.vwap, d.support_resistance?.s1,
+   d.support_resistance?.r1].forEach(v => {
+    if(v !== null && v !== undefined && Number.isFinite(Number(v))){
+      all.push(Number(v));
+    }
+  });
 
-  html+=`<line x1="${cx}" y1="${yh}" x2="${cx}" y2="${yl}" stroke="${color}" stroke-width="2"/>`;
-  html+=`<rect x="${cx-2.5}" y="${Math.min(yo,yc)}" width="5" height="${Math.max(2,Math.abs(yo-yc))}" fill="${color}"/>`;
- });
+  const min = Math.min(...all) - 10;
+  const max = Math.max(...all) + 10;
 
- const colors=[
-  ["#3b82f6",9],["#22d3ee",15],
-  ["#facc15",21],["#f87171",51]
- ];
+  const x = i => 30 + i*540/(candles.length-1);
+  const y = v => 260 - (v-min)/(max-min)*225;
 
- colors.forEach(([color,p])=>{
-  const arr=emaSeries(closes,p);
-  const pts=arr.map((v,i)=>v===null?null:`${x(i)},${y(v)}`).filter(Boolean).join(" ");
-  html+=`<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2"/>`;
- });
+  let html = "";
 
- function horizontal(value,color,dash,label){
-  if(value===null || value===undefined || !Number.isFinite(Number(value))) return;
-  const yy=y(Number(value));
-  html+=`<line x1="25" y1="${yy}" x2="580" y2="${yy}" stroke="${color}" stroke-width="2" stroke-dasharray="${dash}"/>`;
-  html+=`<text x="30" y="${Math.max(12,yy-4)}" fill="${color}" font-size="10">${label}: ${format(value)}</text>`;
- }
+  for(let n=0; n<5; n++){
+    const gy = 25+n*55;
+    html += `<line x1="25" y1="${gy}" x2="580"
+      y2="${gy}" stroke="#334155"/>`;
+  }
 
- horizontal(ind.VWAP,"#e879f9","6,4","VWAP");
- horizontal(levels.S1,"#4ade80","4,4","S1");
- horizontal(levels.R1,"#f87171","4,4","R1");
+  candles.forEach((c,i) => {
+    const cx = x(i);
+    const yo = y(Number(c.open));
+    const yc = y(Number(c.close));
+    const yh = y(Number(c.high));
+    const yl = y(Number(c.low));
 
- svg.innerHTML=html;
+    const color = Number(c.close) >= Number(c.open)
+      ? "#4ade80" : "#f87171";
+
+    html += `<line x1="${cx}" y1="${yh}" x2="${cx}"
+      y2="${yl}" stroke="${color}" stroke-width="2"/>`;
+
+    html += `<rect x="${cx-2.5}" y="${Math.min(yo,yc)}"
+      width="5" height="${Math.max(2,Math.abs(yo-yc))}"
+      fill="${color}"/>`;
+  });
+
+  [
+    ["#3b82f6",9],
+    ["#22d3ee",15],
+    ["#facc15",21],
+    ["#f87171",51]
+  ].forEach(([color,p]) => {
+    const arr = emaSeries(closes,p);
+    const pts = arr.map((v,i) =>
+      v === null ? null : `${x(i)},${y(v)}`
+    ).filter(Boolean).join(" ");
+
+    html += `<polyline points="${pts}" fill="none"
+      stroke="${color}" stroke-width="2"/>`;
+  });
+
+  function horizontal(value,color,label){
+    if(value === null || value === undefined ||
+       !Number.isFinite(Number(value))) return;
+
+    const yy = y(Number(value));
+
+    html += `<line x1="25" y1="${yy}" x2="580"
+      y2="${yy}" stroke="${color}" stroke-dasharray="5,4"/>`;
+
+    html += `<text x="30" y="${Math.max(12,yy-4)}"
+      fill="${color}" font-size="10">${label}: ${format(value)}</text>`;
+  }
+
+  horizontal(d.vwap,"#e879f9","VWAP");
+  horizontal(d.support_resistance?.s1,"#4ade80","S1");
+  horizontal(d.support_resistance?.r1,"#f87171","R1");
+
+  svg.innerHTML = html;
 }
 
 async function refreshData(){
- try{
-  const tf=$("timeframe").value;
-  $("selectedTF").textContent=tf;
+  try{
+    const tf = $("timeframe").value;
+    $("selectedTF").textContent = tf;
 
-  const response=await fetch("/api/timeframe/"+tf,{cache:"no-store"});
-  if(!response.ok) throw Error("API error "+response.status);
+    const response = await fetch(
+      "/api/timeframe/" + tf,
+      {cache:"no-store"}
+    );
 
-  const d=await response.json();
-  if(!d.indicators || !d.support_resistance || !d.candles){
-   throw Error("Unexpected API format");
+    if(!response.ok){
+      throw Error("API error " + response.status);
+    }
+
+    const d = await response.json();
+
+    if(!Array.isArray(d.candles) ||
+       !d.support_resistance ||
+       !d.ema){
+      throw Error("Invalid API data");
+    }
+
+    $("backend").textContent = "CONNECTED - DEMO";
+    $("backend").className = "value good";
+    $("updated").textContent =
+      "Updated: " + new Date().toLocaleTimeString();
+
+    // PRICE AND TREND
+    $("price").textContent = format(d.price);
+    $("trend").textContent = d.market_trend || d.trend || "--";
+    $("volatility").textContent = d.volatility || "--";
+
+    // EMA
+    $("ema9").textContent = format(d.ema9);
+    $("ema15").textContent = format(d.ema15);
+    $("ema21").textContent = format(d.ema21);
+    $("ema51").textContent = format(d.ema51);
+    $("cross").textContent = d.ema_crossover || "--";
+
+    // VWAP
+    $("vwap").textContent = format(d.vwap);
+    $("vwapPosition").textContent = d.vwap_position || "--";
+
+    // RSI AND MACD
+    $("rsi").textContent = format(d.rsi);
+    $("rsiSignal").textContent = d.rsi_signal || "--";
+    $("macd").textContent = format(d.macd);
+    $("macdSignal").textContent = format(d.macd_signal);
+    $("macdHistogram").textContent = format(d.macd_histogram);
+    $("macdTrend").textContent = d.macd_trend || "--";
+
+    // BOLLINGER
+    $("bbUpper").textContent = format(d.bollinger?.upper);
+    $("bbMiddle").textContent = format(d.bollinger?.middle);
+    $("bbLower").textContent = format(d.bollinger?.lower);
+
+    // ATR AND SUPERTREND
+    $("atr").textContent = format(d.atr);
+    $("atrVolatility").textContent = d.volatility || "--";
+    $("supertrend").textContent = format(d.supertrend?.value);
+    $("supertrendTrend").textContent =
+      d.supertrend?.direction || "--";
+
+    // SUPPORT AND RESISTANCE
+    const s = d.support_resistance;
+
+    $("s1").textContent = format(s.s1);
+    $("s2").textContent = format(s.s2);
+    $("r1").textContent = format(s.r1);
+    $("r2").textContent = format(s.r2);
+
+    // CHART
+    drawChart(d.candles,d);
+    $("chartStatus").textContent =
+      "Demo candles loaded: " + d.candles.length;
+
+    // V4 DEMO SUMMARY
+    const v = d.v4 || {};
+    const ai = v.ai_prediction || {};
+    const final = v.final_view || {};
+
+    $("finalView").textContent =
+      final.view || ai.prediction || d.trend || "WAITING";
+
+    $("finalDetails").textContent =
+      final.message || ai.message || "DEMO DATA";
+
+    $("feedStatus").textContent =
+      "OFFICIAL FEED NOT CONNECTED";
+
+  }catch(error){
+    $("backend").textContent = "CONNECTION ERROR";
+    $("backend").className = "value bad";
+    $("updated").textContent = "API तपासा: " + error.message;
+    $("chartStatus").textContent = "Chart data unavailable";
   }
-
-  const i=d.indicators;
-  const s=d.support_resistance;
-  
-const v = d.v4 || {};
-
-const oi = v.oi_analysis || {};
-$("oiCategory").textContent = oi.category || "--";
-$("oiPriceChange").textContent = format(oi.price_change);
-$("oiChange").textContent = oi.oi_change ?? "--";
-$("oiNote").textContent = oi.note || "DEMO";
-
-const vol = v.volume_analysis || {};
-$("currentVolume").textContent = vol.current_volume ?? "--";
-$("averageVolume").textContent = format(vol.average_volume);
-$("volumeSignal").textContent = vol.signal || "--";
-
-const alert = v.price_alert || {};
-$("alertZone").textContent = alert.current_zone ?? "--";
-$("alertMessage").textContent = alert.message || "--";
-
-const ai = v.ai_prediction || {};
-$("aiPrediction").textContent = ai.prediction || "--";
-$("aiScore").textContent =
- (ai.score ?? "--") + " / " + (ai.maximum_score ?? "--");
-$("aiMessage").textContent = ai.message || "--";
-
-
-  $("backend").textContent="CONNECTED - DEMO";
-  $("backend").className="value good";
-  $("updated").textContent="Updated: "+new Date().toLocaleTimeString();
-
-  $("price").textContent=format(d.price);
-  $("trend").textContent=d.trend || "--";
-  $("volatility").textContent=i.Volatility || "--";
-
-  $("ema9").textContent=format(i.EMA9);
-  $("ema15").textContent=format(i.EMA15);
-  $("ema21").textContent=format(i.EMA21);
-  $("ema51").textContent=format(i.EMA51);
-
-  $("cross").textContent="अद्याप उपलब्ध नाही";
-
-  $("vwap").textContent=format(i.VWAP);
-  $("vwapPosition").textContent=i.VWAP_Signal || "--";
-
-  $("rsi").textContent=format(i.RSI);
-  $("rsiSignal").textContent=d.signals?.RSI || "--";
-
-  $("macd").textContent=format(i.MACD);
-  $("macdSignal").textContent=format(i.MACD_Signal);
-  $("macdHistogram").textContent=format(i.MACD_Histogram);
-  $("macdTrend").textContent=i.MACD_Trend || "--";
-
-  $("bbUpper").textContent=format(i.Bollinger_Upper);
-  $("bbMiddle").textContent=format(i.Bollinger_Middle);
-  $("bbLower").textContent=format(i.Bollinger_Lower);
-
-  $("atr").textContent=format(i.ATR);
-  $("atrVolatility").textContent=i.Volatility || "--";
-  $("supertrend").textContent=format(i.Supertrend);
-  $("supertrendTrend").textContent=i.Supertrend_Trend || "--";
-
-  $("s1").textContent=format(s.S1);
-  $("s2").textContent=format(s.S2);
-  $("r1").textContent=format(s.R1);
-  $("r2").textContent=format(s.R2);
-
-  drawChart(d.candles,i,s);
-
-  $("chartStatus").textContent="Demo candles loaded";
-  $("finalView").textContent=d.trend || "WAITING";
-  $("finalDetails").textContent=
-   "MACD: "+(i.MACD_Trend || "--")+
-   " | RSI: "+(d.signals?.RSI || "--")+
-   " | Supertrend: "+(i.Supertrend_Trend || "--");
-
-  $("feedStatus").textContent="OFFICIAL FEED NOT CONNECTED";
-
- }catch(error){
-  $("backend").textContent="CONNECTION ERROR";
-  $("backend").className="value bad";
-  $("updated").textContent="API तपासा: "+error.message;
-  $("chartStatus").textContent="Chart data unavailable";
- }
 }
 
 async function refreshAdvanceDecline(){
- try{
-  const r=await fetch("/api/nifty50/advance-decline",{cache:"no-store"});
-  if(!r.ok) throw Error("API error");
-  const d=await r.json();
+  try{
+    const r = await fetch(
+      "/api/nifty50/advance-decline",
+      {cache:"no-store"}
+    );
 
-  if(d.status!=="ok") throw Error("Official data unavailable");
+    if(!r.ok) throw Error("API error");
 
-  $("advance").textContent=d.advances;
-  $("decline").textContent=d.declines;
-  $("unchanged").textContent=d.unchanged;
+    const d = await r.json();
 
-  const total=d.advances+d.declines;
-  $("bullish").textContent=total?format(d.advances/total*100)+"%":"--";
-  $("feedStatus").textContent="DATA RECEIVED";
+    if(d.status !== "ok") throw Error("Data unavailable");
 
- }catch(e){
-  $("feedStatus").textContent="NO OFFICIAL FEED";
- }
+    $("advance").textContent = d.advances;
+    $("decline").textContent = d.declines;
+    $("unchanged").textContent = d.unchanged;
+
+    const total = Number(d.advances) + Number(d.declines);
+
+    $("bullish").textContent = total
+      ? format(Number(d.advances)/total*100) + "%"
+      : "--";
+
+    $("feedStatus").textContent = "DATA RECEIVED";
+
+  }catch(error){
+    $("feedStatus").textContent = "NO OFFICIAL FEED";
+  }
 }
 
 refreshData();
 refreshAdvanceDecline();
+
 setInterval(refreshData,60000);
 setInterval(refreshAdvanceDecline,60000);
+
 </script>
 </body>
 </html>
