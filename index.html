@@ -402,7 +402,7 @@ async function refreshAdvanceDecline(){
     $("decline").textContent = d.decline;
     $("unchanged").textContent = d.unchanged;
 
-    const total = Number(d.advances) + Number(d.declines);
+    const total = Number(d.advance) + Number(d.decline);
 
     $("bullish").textContent = total
       ? format(Number(d.advances)/total*100) + "%"
