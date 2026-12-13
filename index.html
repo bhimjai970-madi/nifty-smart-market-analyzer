@@ -396,7 +396,8 @@ async function refreshAdvanceDecline(){
 
     
     if(d.status !== "DEMO") throw Error("Data unavailable");
-    $("advance").textContent = d.advances;
+    
+    $("advance").textContent = d.advance;
     $("decline").textContent = d.declines;
     $("unchanged").textContent = d.unchanged;
 
