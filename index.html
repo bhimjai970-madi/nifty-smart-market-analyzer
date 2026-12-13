@@ -405,7 +405,7 @@ async function refreshAdvanceDecline(){
     const total = Number(d.advance) + Number(d.decline);
 
     $("bullish").textContent = total
-      ? format(Number(d.advances)/total*100) + "%"
+      ? format(Number(d.advance)/total*100) + "%"
       : "--";
 
     $("feedStatus").textContent = "DATA RECEIVED";
