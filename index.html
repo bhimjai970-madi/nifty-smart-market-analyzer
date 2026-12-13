@@ -394,8 +394,8 @@ async function refreshAdvanceDecline(){
 
     const d = await r.json();
 
-    if(d.status !== "ok") throw Error("Data unavailable");
-
+    
+    if(d.status !== "DEMO") throw Error("Data unavailable");
     $("advance").textContent = d.advances;
     $("decline").textContent = d.declines;
     $("unchanged").textContent = d.unchanged;
