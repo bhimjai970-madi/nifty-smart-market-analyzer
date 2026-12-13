@@ -398,7 +398,8 @@ async function refreshAdvanceDecline(){
     if(d.status !== "DEMO") throw Error("Data unavailable");
     
     $("advance").textContent = d.advance;
-    $("decline").textContent = d.declines;
+    
+    $("decline").textContent = d.decline;
     $("unchanged").textContent = d.unchanged;
 
     const total = Number(d.advances) + Number(d.declines);
