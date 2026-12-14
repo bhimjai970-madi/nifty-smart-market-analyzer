@@ -63,6 +63,14 @@ select{max-width:100%}
  <button type="button" onclick="resetChart()">⟳ Reset</button>
 </div>
 
+<div class="chart-controls">
+ <button onclick="zoomChart(1.2)">Zoom +</button>
+ <button onclick="zoomChart(0.8)">Zoom -</button>
+ <button onclick="panChart(-30)">← Pan</button>
+ <button onclick="panChart(30)">Pan →</button>
+ <button onclick="resetChart()">Reset</button>
+</div>
+
 <svg id="chart" viewBox="0 0 600 300" preserveAspectRatio="none"></svg>
  <small>EMA 9 Blue | EMA 15 Cyan | EMA 21 Yellow | EMA 51 Red | VWAP Pink</small>
  <p id="chartStatus" class="warn">Chart प्रतीक्षेत</p>
@@ -235,7 +243,21 @@ function emaSeries(values,period){
  }
  return result;
 }
+function zoomChart(factor){
+ window.chartZoom = Math.max(1,Math.min(5,window.chartZoom*factor));
+ drawChart(window.lastCandles,window.lastIndicators,window.lastLevels);
+}
 
+function panChart(amount){
+ window.chartPan += amount;
+ drawChart(window.lastCandles,window.lastIndicators,window.lastLevels);
+}
+
+function resetChart(){
+ window.chartZoom = 1;
+ window.chartPan = 0;
+ drawChart(window.lastCandles,window.lastIndicators,window.lastLevels);
+ }
 function drawChart(candles,ind,levels){
  const svg=$("chart");
 
@@ -408,7 +430,9 @@ async function refreshData(){
   $("s2").textContent=format(s.S2);
   $("r1").textContent=format(s.R1);
   $("r2").textContent=format(s.R2);
-
+  window.lastCandles = d.candles;
+window.lastIndicators = i;
+window.lastLevels = s;
   drawChart(d.candles,i,s);
 
   $("chartStatus").textContent="Demo candles loaded";
