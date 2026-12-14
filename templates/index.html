@@ -386,7 +386,7 @@ async function refreshData(){
   $("finalView").textContent=d.trend || "WAITING";
   $("finalDetails").textContent=
    "MACD: "+(i.MACD_Trend || "--")+
-   " | RSI: "+(d.signals?.RSI || "--")+
+   " | RSI: "+(d.rsi_signal || "--")+
    " | Supertrend: "+(i.Supertrend_Trend || "--");
 
   $("feedStatus").textContent="OFFICIAL FEED NOT CONNECTED";
