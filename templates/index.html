@@ -281,9 +281,12 @@ function drawChart(candles,ind,levels){
   html+=`<text x="30" y="${Math.max(12,yy-4)}" fill="${color}" font-size="10">${label}: ${format(value)}</text>`;
  }
 
+
  horizontal(ind.VWAP,"#e879f9","6,4","VWAP");
- horizontal(levels.S1,"#4ade80","4,4","S1");
- horizontal(levels.R1,"#f87171","4,4","R1");
+horizontal(levels.S1,"#4ade80","4,4","S1");
+horizontal(levels.S2,"#22c55e","2,3","S2");
+horizontal(levels.R1,"#f87171","4,4","R1");
+horizontal(levels.R2,"#ef4444","2,3","R2");
 
  svg.innerHTML=html;
 }
