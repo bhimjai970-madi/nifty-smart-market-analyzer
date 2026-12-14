@@ -320,7 +320,7 @@ async function refreshData(){
   
 
   const oi=v.oi_analysis || {};
-  $("oiCategory").textContent=oi.category || "--";
+  $("oiCategory").textContent=oi.signal || "--";
   $("oiPriceChange").textContent=format(oi.price_change);
   $("oiChange").textContent=oi.oi_change ?? "--";
   $("oiNote").textContent=oi.note || "DEMO DATA";
