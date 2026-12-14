@@ -55,7 +55,15 @@ select{max-width:100%}
 
 <div class="card">
  <h3>2. NIFTY DEMO CHART</h3>
- <svg id="chart" viewBox="0 0 600 300" preserveAspectRatio="none"></svg>
+ <div class="chart-controls">
+ <button type="button" onclick="zoomChart(1)">＋ Zoom In</button>
+ <button type="button" onclick="zoomChart(-1)">－ Zoom Out</button>
+ <button type="button" onclick="panChart(-1)">← Left</button>
+ <button type="button" onclick="panChart(1)">Right →</button>
+ <button type="button" onclick="resetChart()">⟳ Reset</button>
+</div>
+
+<svg id="chart" viewBox="0 0 600 300" preserveAspectRatio="none"></svg>
  <small>EMA 9 Blue | EMA 15 Cyan | EMA 21 Yellow | EMA 51 Red | VWAP Pink</small>
  <p id="chartStatus" class="warn">Chart प्रतीक्षेत</p>
 </div>
