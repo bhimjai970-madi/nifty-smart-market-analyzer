@@ -358,8 +358,8 @@ async function refreshData(){
   $("vwapPosition").textContent=i.VWAP_Signal || "--";
 
   $("rsi").textContent=format(i.RSI);
-  $("rsiSignal").textContent=d.signals?.RSI || "--";
-
+  $("rsiSignal").textContent=d.rsi_signal || "--";
+  
   $("macd").textContent=format(i.MACD);
   $("macdSignal").textContent=format(i.MACD_Signal);
   $("macdHistogram").textContent=format(i.MACD_Histogram);
