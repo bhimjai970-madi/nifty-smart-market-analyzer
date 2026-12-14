@@ -331,7 +331,7 @@ async function refreshData(){
   $("volumeSignal").textContent=vol.signal || "--";
 
   const alertData=v.price_alert || {};
-  $("alertZone").textContent=alertData.current_zone ?? "--";
+  $("alertZone").textContent=alertData.current_zone ?? "Unavailable";
   $("alertMessage").textContent=alertData.message || "--";
 
   const ai=v.ai_prediction || {};
