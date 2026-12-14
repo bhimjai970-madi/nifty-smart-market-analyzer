@@ -249,7 +249,9 @@ function drawChart(candles,ind,levels){
  const all=closes.concat(extras);
  const min=Math.min(...all)-10;
  const max=Math.max(...all)+10;
- const x=i=>30+i*540/(candles.length-1);
+ const zoom = window.chartZoom || 1;
+const pan = window.chartPan || 0;
+const x=i=>30+(i*540/(candles.length-1)-pan)*zoom;
  const y=v=>260-(v-min)/(max-min)*225;
 
  let html="";
