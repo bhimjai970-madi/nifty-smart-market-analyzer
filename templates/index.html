@@ -352,7 +352,8 @@ async function refreshData(){
   $("ema21").textContent=format(i.EMA21);
   $("ema51").textContent=format(i.EMA51);
 
-  $("cross").textContent="अद्याप उपलब्ध नाही";
+  
+  $("cross").textContent=d.ema_crossover || "--";
 
   $("vwap").textContent=format(i.VWAP);
   $("vwapPosition").textContent=i.VWAP_Signal || "--";
