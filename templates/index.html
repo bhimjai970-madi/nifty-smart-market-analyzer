@@ -378,15 +378,17 @@ async function refreshAdvanceDecline(){
   if(!r.ok) throw Error("API error");
 
   const d=await r.json();
-  if(d.status!=="ok") throw Error("Official data unavailable");
+     if(d.status!=="DEMO") throw Error("Demo data unavailable");
 
-  $("advance").textContent=d.advances;
-  $("decline").textContent=d.declines;
+  $("advance").textContent=d.advance;
+  $("decline").textContent=d.decline;
   $("unchanged").textContent=d.unchanged;
 
-  const total=d.advances+d.declines;
-  $("bullish").textContent=total?format(d.advances/total*100)+"%":"--";
-  $("feedStatus").textContent="DATA RECEIVED";
+  const total=d.advance+d.decline;
+  $("bullish").textContent=total?format(d.advance/total*100)+"%":"--";
+  $("feedStatus").textContent="DEMO DATA RECEIVED";
+  
+  
 
  }catch(e){
   $("feedStatus").textContent="NO OFFICIAL FEED";
