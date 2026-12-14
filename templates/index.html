@@ -278,7 +278,7 @@ function drawChart(candles,ind,levels){
   if(value===null || value===undefined || !Number.isFinite(Number(value))) return;
   const yy=y(Number(value));
   html+=`<line x1="25" y1="${yy}" x2="580" y2="${yy}" stroke="${color}" stroke-width="2" stroke-dasharray="${dash}"/>`;
-  html+=`<text x="30" y="${Math.max(12,yy-4)}" fill="${color}" font-size="10">${label}: ${format(value)}</text>`;
+  html+=`<text x="575" y="${Math.max(12,yy-4)}" text-anchor="end" fill="${color}" font-size="10" font-weight="bold">${label}: ${format(value)}</text>`;
  }
 
 
