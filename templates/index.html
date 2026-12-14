@@ -284,14 +284,40 @@ async function refreshData(){
   if(!response.ok) throw Error("API error "+response.status);
 
   const d=await response.json();
-
-  if(!d.indicators || !d.support_resistance || !d.candles){
-   throw Error("Unexpected API format");
+    if(!Array.isArray(d.candles) || !d.support_resistance || !d.ema){
+   throw Error("Invalid API format");
   }
 
-  const i=d.indicators;
-  const s=d.support_resistance;
+  const i={
+   EMA9:d.ema.ema9,
+   EMA15:d.ema.ema15,
+   EMA21:d.ema.ema21,
+   EMA51:d.ema.ema51,
+   VWAP:d.vwap,
+   VWAP_Signal:d.vwap_position,
+   RSI:d.rsi,
+   MACD:d.macd,
+   MACD_Signal:d.macd_signal,
+   MACD_Histogram:d.macd_histogram,
+   MACD_Trend:d.macd_trend,
+   Bollinger_Upper:d.bollinger_upper,
+   Bollinger_Middle:d.bollinger_middle,
+   Bollinger_Lower:d.bollinger_lower,
+   ATR:d.atr,
+   Volatility:d.volatility,
+   Supertrend:d.supertrend_value,
+   Supertrend_Trend:d.supertrend_direction
+  };
+
+  const s={
+   S1:d.support_resistance.s1,
+   S2:d.support_resistance.s2,
+   R1:d.support_resistance.r1,
+   R2:d.support_resistance.r2
+  };
+
   const v=d.v4 || {};
+  
 
   const oi=v.oi_analysis || {};
   $("oiCategory").textContent=oi.category || "--";
