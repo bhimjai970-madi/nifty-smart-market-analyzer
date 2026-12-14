@@ -330,7 +330,8 @@ async function refreshData(){
   $("averageVolume").textContent=format(vol.average_volume);
   $("volumeSignal").textContent=vol.signal || "--";
 
-  const alertData=v.price_alert || {};
+  
+  const alertData = d.v4?.alerts || {};
   $("alertZone").textContent=alertData.current_zone ?? "Unavailable";
   $("alertMessage").textContent=alertData.message || "--";
 
