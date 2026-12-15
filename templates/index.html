@@ -391,6 +391,62 @@ horizontal(levels.R2,"#ef4444","2,3","R2");
  svg.innerHTML=html;
 }
 
+function drawEMAVWAPChart(candles, ind){
+
+ const svg = $("indicatorChart");
+
+ if(!svg || !candles || candles.length < 2){
+  if(svg) svg.innerHTML =
+   "<text x='20' y='40' fill='white'>No indicator data</text>";
+  return;
+ }
+
+ const closes = candles.map(c => Number(c.close));
+
+ const values = [
+  ...closes,
+  Number(ind.VWAP)
+ ].filter(Number.isFinite);
+
+ const min = Math.min(...values) - 10;
+ const max = Math.max(...values) + 10;
+
+ const x = i => 30 + i * 540 / (candles.length - 1);
+ const y = v => 260 - (v-min)/(max-min)*225;
+
+ let html = "";
+
+ for(let i=0; i<5; i++){
+  const gy = 25 + i*55;
+  html += `<line x1="25" y1="${gy}" x2="580" y2="${gy}" stroke="#334155"/>`;
+ }
+
+ const colors = [
+  ["#3b82f6",9],
+  ["#06b6d4",15],
+  ["#facc15",21],
+  ["#ef4444",51]
+ ];
+
+ colors.forEach(([color, period]) => {
+  const arr = emaSeries(closes,period);
+
+  const pts = arr.map((v,i) =>
+   v === null ? null : `${x(i)},${y(v)}`
+  ).filter(Boolean).join(" ");
+
+  html += `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2"/>`;
+ });
+
+ if(Number.isFinite(Number(ind.VWAP))){
+  const vy = y(Number(ind.VWAP));
+
+  html += `<line x1="25" y1="${vy}" x2="580" y2="${vy}" stroke="#ec4899" stroke-width="2" stroke-dasharray="6 3"/>`;
+ }
+
+ svg.innerHTML = html;
+}
+
 async function refreshData(){
  try{
   const tf=$("timeframe").value;
