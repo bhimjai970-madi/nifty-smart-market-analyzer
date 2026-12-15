@@ -391,60 +391,73 @@ horizontal(levels.R2,"#ef4444","2,3","R2");
  svg.innerHTML=html;
 }
 
+
 function drawEMAVWAPChart(candles, ind){
 
  const svg = $("indicatorChart");
 
- if(!svg || !candles || candles.length < 2){
-  if(svg) svg.innerHTML =
-   "<text x='20' y='40' fill='white'>No indicator data</text>";
-  return;
- }
+ if(!svg || !candles || candles.length < 2) return;
 
  const closes = candles.map(c => Number(c.close));
 
+ const periods = [
+  {name:"EMA 9",period:9,color:"#3b82f6"},
+  {name:"EMA 15",period:15,color:"#06b6d4"},
+  {name:"EMA 21",period:21,color:"#facc15"},
+  {name:"EMA 51",period:51,color:"#ef4444"}
+ ];
+
+ const lines = periods.map(item => ({
+  ...item,
+  data:emaSeries(closes,item.period)
+ }));
+
+ const vwap = Number(ind.VWAP);
+
  const values = [
   ...closes,
-  Number(ind.VWAP)
- ].filter(Number.isFinite);
+  ...lines.flatMap(item => item.data.filter(Number.isFinite)),
+  ...(Number.isFinite(vwap) ? [vwap] : [])
+ ];
 
- const min = Math.min(...values) - 10;
- const max = Math.max(...values) + 10;
+ const min = Math.min(...values)-10;
+ const max = Math.max(...values)+10;
+ const range = max-min || 1;
 
- const x = i => 30 + i * 540 / (candles.length - 1);
- const y = v => 260 - (v-min)/(max-min)*225;
+ const x = i => 30+i*470/(candles.length-1);
+ const y = v => 260-(v-min)/range*225;
 
  let html = "";
 
- for(let i=0; i<5; i++){
-  const gy = 25 + i*55;
-  html += `<line x1="25" y1="${gy}" x2="580" y2="${gy}" stroke="#334155"/>`;
+ for(let i=0;i<5;i++){
+  const gy=25+i*55;
+  html+=`<line x1="25" y1="${gy}" x2="510" y2="${gy}" stroke="#334155"/>`;
  }
 
- const colors = [
-  ["#3b82f6",9],
-  ["#06b6d4",15],
-  ["#facc15",21],
-  ["#ef4444",51]
- ];
+ lines.forEach(item=>{
 
- colors.forEach(([color, period]) => {
-  const arr = emaSeries(closes,period);
-
-  const pts = arr.map((v,i) =>
-   v === null ? null : `${x(i)},${y(v)}`
+  const pts=item.data.map((v,i)=>
+   Number.isFinite(v) ? `${x(i)},${y(v)}` : null
   ).filter(Boolean).join(" ");
 
-  html += `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2"/>`;
+  html+=`<polyline points="${pts}" fill="none" stroke="${item.color}" stroke-width="2"/>`;
+
+  const last=item.data[item.data.length-1];
+
+  if(Number.isFinite(last)){
+   html+=`<text x="515" y="${y(last)+4}" fill="${item.color}" font-size="10">${last.toFixed(2)}</text>`;
+  }
  });
 
- if(Number.isFinite(Number(ind.VWAP))){
-  const vy = y(Number(ind.VWAP));
+ if(Number.isFinite(vwap)){
+  const vy=y(vwap);
 
-  html += `<line x1="25" y1="${vy}" x2="580" y2="${vy}" stroke="#ec4899" stroke-width="2" stroke-dasharray="6 3"/>`;
+  html+=`<line x1="25" y1="${vy}" x2="510" y2="${vy}" stroke="#ec4899" stroke-width="2" stroke-dasharray="6 3"/>`;
+
+  html+=`<text x="515" y="${vy+4}" fill="#ec4899" font-size="10">${vwap.toFixed(2)}</text>`;
  }
 
- svg.innerHTML = html;
+ svg.innerHTML=html;
 }
 
 async function refreshData(){
