@@ -556,6 +556,7 @@ async function refreshData(){
 window.lastIndicators = i;
 window.lastLevels = s;
   drawChart(d.candles,i,s);
+  drawEMAVWAPChart(d.candles,i);
 
   $("chartStatus").textContent="Demo candles loaded";
   $("finalView").textContent=d.trend || "WAITING";
